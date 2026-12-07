@@ -1099,6 +1099,10 @@
       "chat_message": {
         "title": "New messages",
         "description": "One notification when new messages arrive, then quiet until you open the chat."
+      },
+      "venue_invitation": {
+        "title": "Venue invitations",
+        "description": "When a venue you're subscribed to invites you to a night."
       }
     },
     "loadFailed": "Couldn't load your notification settings. Check your connection and try again.",
@@ -1848,9 +1852,15 @@
       "sourceBooking": "ticked when booking",
       "sourceFollow": "subscribed",
       "sendTo": "Send {{name}} a WhatsApp",
-      "sent": "Sent",
+      "sent": "Invited",
       "rule": "Direct messages only to customers who agreed. Status, story and the venue's group are fine anytime.",
-      "sourceTable": "scanned the table code"
+      "sourceTable": "scanned the table code",
+      "appInvite": "Send the invitation in the app to everyone",
+      "appInviting": "Sending…",
+      "appInviteTitle": "Invitation sent",
+      "appInviteDone_one": "{{count}} subscriber got the invitation in the app, with a notification.",
+      "appInviteDone_other": "{{count}} subscribers got the invitation in the app, with a notification.",
+      "appInviteNone": "All subscribers already have the invitation to this night."
     },
     "tonight": {
       "invites": "{{venue}} invites you",

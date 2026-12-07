@@ -2,15 +2,19 @@ import Feather from '@expo/vector-icons/Feather';
 import { File, Paths } from 'expo-file-system';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as Sharing from 'expo-sharing';
+import { useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Share, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 
+import { showDialog } from '@/components/ActionSheet';
+import { runWithBusy } from '@/components/BusyOverlay';
 import { Button, buttonLabelColor } from '@/components/Button';
 import { Header } from '@/components/Header';
 import { Screen } from '@/components/Screen';
 import { Avatar } from '@/components/spontaneous/parts';
+import { sendVenueInvitations } from '@/data/venueRepository';
 import { useAgency } from '@/hooks/useAgency';
 import { useEvents } from '@/hooks/useEvents';
 import { useTheme } from '@/hooks/useTheme';
@@ -36,6 +40,7 @@ export default function VenueSendScreen() {
   const event = getEvent(id);
   const { followers, loading } = useVenueFollowers(event?.agency_id ?? agency?.id ?? null);
   const [sent, setSent] = useState<Set<string>>(() => new Set());
+  const queryClient = useQueryClient();
   // react-native-svg's Svg ref: toDataURL hands back the QR as base64 PNG.
   const qrRef = useRef<{ toDataURL: (callback: (base64: string) => void) => void } | null>(null);
 
@@ -50,6 +55,23 @@ export default function VenueSendScreen() {
   const publicMessage = buildVenueMessage(event, false);
   const directMessage = buildVenueMessage(event, true);
   const reachable = followers.filter((follower) => follower.phone !== null && follower.phone.length > 0);
+
+  // Already on this night's guest list = invited in the app (like a wedding guest added by phone).
+  const invited = (userId: string) => sent.has(userId) || event.guests.some((guest) => guest.userId === userId);
+  const refreshGuests = () => void queryClient.invalidateQueries({ queryKey: ['events'] });
+
+  const inviteAllInApp = () => {
+    runWithBusy(sendVenueInvitations(event.id), t('venue.send.appInviting'))
+      .then((count) => {
+        refreshGuests();
+        showDialog({
+          title: t('venue.send.appInviteTitle'),
+          message: count > 0 ? t('venue.send.appInviteDone', { count }) : t('venue.send.appInviteNone'),
+          buttons: [{ label: t('common.done'), style: 'cancel' }],
+        });
+      })
+      .catch(reportSupabaseError);
+  };
 
   const shareLink = async () => {
     try {
@@ -131,8 +153,15 @@ export default function VenueSendScreen() {
         {!loading && reachable.length === 0 ? (
           <Text style={[styles.cardSub, { color: tokens.textSecondary }]}>{t('venue.send.noCustomers')}</Text>
         ) : null}
+        {reachable.length > 0 ? (
+          <Button
+            label={t('venue.send.appInvite')}
+            icon={<Feather name="bell" size={18} color={buttonLabelColor('primary', tokens)} />}
+            onPress={inviteAllInApp}
+          />
+        ) : null}
         {reachable.map((follower, index) => {
-          const done = sent.has(follower.userId);
+          const done = invited(follower.userId);
           return (
             <View key={follower.userId} style={[styles.row, index > 0 && { borderTopWidth: 1, borderTopColor: tokens.border }]}>
               <Avatar name={follower.name ?? '?'} index={index} size={36} />
@@ -151,6 +180,8 @@ export default function VenueSendScreen() {
               <TouchableOpacity
                 onPress={() => {
                   haptics.press();
+                  // In the app too (no-op if already invited), then WhatsApp with the message ready.
+                  sendVenueInvitations(event.id, follower.userId).then(refreshGuests).catch(reportSupabaseError);
                   void sendPhoneMessage(follower.phone as string, directMessage, 'whatsapp');
                   setSent((current) => new Set(current).add(follower.userId));
                 }}

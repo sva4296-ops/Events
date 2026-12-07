@@ -122,6 +122,16 @@ export async function cancelVenueBooking(guestId: string): Promise<void> {
   if (error) throw error;
 }
 
+/**
+ * Venue organizer: invite subscribers to a night inside the app (pending guest
+ * row + push), all of them or just userId. Returns how many were invited now.
+ */
+export async function sendVenueInvitations(eventId: string, userId?: string): Promise<number> {
+  const { data, error } = await supabase.rpc('send_venue_invitations', { p_event_id: eventId, p_user_id: userId ?? null });
+  if (error) throw error;
+  return data as number;
+}
+
 /** eventId: the night the customer subscribed from (shown on the venue's subscribers list). */
 export async function setVenueFollow(agencyId: string, follow: boolean, userId: string, eventId?: string): Promise<void> {
   const { error } = follow

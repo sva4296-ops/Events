@@ -1130,6 +1130,10 @@
       "chat_message": {
         "title": "Mesaje noi",
         "description": "O notificare când apar mesaje noi, apoi liniște până deschizi chatul."
+      },
+      "venue_invitation": {
+        "title": "Invitații de la localuri",
+        "description": "Când un local la care ești abonat te invită la o seară."
       }
     },
     "loadFailed": "Nu am putut încărca setările de notificări. Verifică conexiunea și încearcă din nou.",
@@ -1898,9 +1902,16 @@
       "sourceBooking": "a bifat la rezervare",
       "sourceFollow": "s-a abonat",
       "sendTo": "Trimite pe WhatsApp lui {{name}}",
-      "sent": "Trimis",
+      "sent": "Invitat",
       "rule": "Mesaje directe doar clienților care au acceptat. Statusul, story-ul și grupul localului se pot folosi oricând.",
-      "sourceTable": "a scanat codul de pe masă"
+      "sourceTable": "a scanat codul de pe masă",
+      "appInvite": "Trimite invitația în aplicație tuturor",
+      "appInviting": "Se trimite…",
+      "appInviteTitle": "Invitație trimisă",
+      "appInviteDone_one": "{{count}} abonat a primit invitația în aplicație, cu notificare.",
+      "appInviteDone_few": "{{count}} abonați au primit invitația în aplicație, cu notificare.",
+      "appInviteDone_other": "{{count}} de abonați au primit invitația în aplicație, cu notificare.",
+      "appInviteNone": "Toți abonații au primit deja invitația la seara asta."
     },
     "tonight": {
       "invites": "{{venue}} te invită",

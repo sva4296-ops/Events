@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useNavigation } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -71,7 +71,7 @@ export function VenueTonight({ event, owner }: { event: AppEvent; owner: boolean
             <View style={[styles.card, { backgroundColor: tokens.surface, borderColor: tokens.border }]}>
               <Eyebrow right={t('venue.book.people', { count: venue.bookedPeople })}>{t('venue.tonight.alreadyBooked')}</Eyebrow>
               {venue.bookerInitials.length === 0 ? (
-                <Text style={[styles.muted, { color: tokens.textSecondary }]}>{t('venue.tonight.beFirst')}</Text>
+                <Text style={[styles.muted, { color: tokens.textSecondary }]}>{owner ? t('venue.tonight.noBookingsYet') : t('venue.tonight.beFirst')}</Text>
               ) : (
                 <View style={styles.avatars}>
                   {venue.bookerInitials.slice(0, MAX_AVATARS).map((initials, index) => (
@@ -98,7 +98,7 @@ export function VenueTonight({ event, owner }: { event: AppEvent; owner: boolean
             <VenueLineup venue={venue} />
             {/* The venue's own card is for customers to follow it; nothing to do on it for the venue. */}
             {owner ? null : <VenuePlaceCard venue={venue} owner={false} />}
-            <VenueUpcoming venue={venue} />
+            <VenueUpcoming venue={venue} owner={owner} />
           </>
         )}
       </GuestScreen>
@@ -181,10 +181,16 @@ export function VenuePlaceCard({ venue, owner }: { venue: VenueBooking; owner: b
   );
 }
 
-/** "Coming up at <venue>": its next nights, each opening its own booking page. */
-function VenueUpcoming({ venue }: { venue: VenueBooking }) {
+/** "Coming up at <venue>": its next nights, each opening its own booking page (the venue opens its own night). */
+function VenueUpcoming({ venue, owner }: { venue: VenueBooking; owner: boolean }) {
   const { t } = useTranslation();
   const { tokens } = useTheme();
+  const navigation = useNavigation();
+  // expo-router treats /guest/A -> /guest/B as the same route (the root route is named "guest/[id]",
+  // which its dynamic-name check doesn't match) and only re-targets the current tabs, so nothing opens.
+  // Push the other night on the root stack directly instead.
+  const openNight = (eventId: string) =>
+    navigation.getParent()?.dispatch({ type: 'PUSH', payload: { name: 'guest/[id]', params: { id: eventId } } });
   if (venue.upcoming.length === 0) return null;
   return (
     <>
@@ -201,11 +207,16 @@ function VenueUpcoming({ venue }: { venue: VenueBooking }) {
             <Text style={[styles.placeArea, { color: tokens.textSecondary }]}>{formatSpontaneousWhen(night.date, night.startTime)}</Text>
           </View>
           <TouchableOpacity
-            onPress={() => router.push(`/book/${night.eventId}?t=${night.publicToken}`)}
+            onPress={() => (owner || night.booked ? openNight(night.eventId) : router.push(`/book/${night.eventId}?t=${night.publicToken}`))}
             accessibilityRole="button"
-            style={[styles.follow, { borderColor: tokens.accentPrimary }]}
+            style={[
+              styles.follow,
+              night.booked ? { backgroundColor: tokens.accentFill, borderColor: tokens.accentFill } : { borderColor: tokens.accentPrimary },
+            ]}
           >
-            <Text style={[styles.followText, { color: tokens.accentText }]}>{t('venue.tonight.bookShort')}</Text>
+            <Text style={[styles.followText, { color: night.booked ? tokens.onAccent : tokens.accentText }]}>
+              {owner ? t('venue.tonight.openShort') : night.booked ? t('venue.tonight.bookedShort') : t('venue.tonight.bookShort')}
+            </Text>
           </TouchableOpacity>
         </View>
       ))}

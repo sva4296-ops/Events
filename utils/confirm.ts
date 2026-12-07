@@ -47,3 +47,15 @@ export function confirmUnsubscribe(venue: string, onConfirm: () => void | Promis
     ],
   });
 }
+
+/** Venue owner takes a customer off the list (e.g. they asked by message). Logged as an unsubscribe by the venue. */
+export function confirmRemoveSubscriber(name: string, onConfirm: () => void | Promise<unknown>): void {
+  showDialog({
+    title: i18n.t('venue.subscribers.removeTitle'),
+    message: i18n.t('venue.subscribers.removeBody', { name }),
+    buttons: [
+      { label: i18n.t('common.cancel'), style: 'cancel' },
+      { label: i18n.t('venue.subscribers.remove'), style: 'destructive', onPress: () => void onConfirm() },
+    ],
+  });
+}

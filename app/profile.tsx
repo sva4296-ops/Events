@@ -205,8 +205,11 @@ export default function ProfileScreen() {
                 </View>
               ) : undefined
             }
-            onPress={isAgencyOwner ? undefined : () => router.push('/agency-signup')}
+            onPress={() => router.push('/agency-signup')}
           />
+          {isAgencyOwner ? (
+            <ListRow icon="users" label={t('venue.subscribers.title')} onPress={() => router.push('/venue-subscribers')} />
+          ) : null}
         </ListGroup>
       ) : null}
 

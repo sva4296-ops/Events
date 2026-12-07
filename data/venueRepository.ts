@@ -34,7 +34,7 @@ interface VenueBookingRow {
   // Added by 20261023000003; absent until that migration is applied.
   booked_people?: number | string;
   booker_initials?: string[];
-  upcoming?: { event_id: string; name: string; event_date: string | null; start_time: string | null; public_token: string }[];
+  upcoming?: { event_id: string; name: string; event_date: string | null; start_time: string | null; public_token: string; booked?: boolean }[];
 }
 
 /** The public link token → event id. Works signed out (anon). */
@@ -85,6 +85,7 @@ export async function fetchVenueBooking(eventId: string, token: string | null): 
       date: night.event_date ?? '',
       startTime: night.start_time,
       publicToken: night.public_token,
+      booked: night.booked === true,
     })),
   };
 }
@@ -121,9 +122,12 @@ export async function cancelVenueBooking(guestId: string): Promise<void> {
   if (error) throw error;
 }
 
-export async function setVenueFollow(agencyId: string, follow: boolean, userId: string): Promise<void> {
+/** eventId: the night the customer subscribed from (shown on the venue's subscribers list). */
+export async function setVenueFollow(agencyId: string, follow: boolean, userId: string, eventId?: string): Promise<void> {
   const { error } = follow
-    ? await supabase.from('venue_followers').upsert({ agency_id: agencyId, source: 'follow' }, { onConflict: 'agency_id,user_id', ignoreDuplicates: true })
+    ? await supabase
+        .from('venue_followers')
+        .upsert({ agency_id: agencyId, source: 'follow', event_id: eventId ?? null }, { onConflict: 'agency_id,user_id', ignoreDuplicates: true })
     : await supabase.from('venue_followers').delete().eq('agency_id', agencyId).eq('user_id', userId);
   if (error) throw error;
 }
@@ -134,6 +138,22 @@ export async function resolveVenueFollowToken(token: string): Promise<{ agencyId
   if (error) throw error;
   const row = (data as { agency_id: string; company_name: string }[])[0];
   return row === undefined ? null : { agencyId: row.agency_id, companyName: row.company_name };
+}
+
+/** The venue's next open nights for its table QR page, anon. */
+export async function fetchVenueUpcomingByFollowToken(
+  token: string,
+): Promise<VenueBooking['upcoming']> {
+  const { data, error } = await supabase.rpc('get_venue_upcoming_by_follow_token', { p_token: token });
+  if (error) throw error;
+  return (data as { event_id: string; name: string; event_date: string; start_time: string | null; public_token: string; booked: boolean }[]).map((row) => ({
+    eventId: row.event_id,
+    name: row.name,
+    date: row.event_date,
+    startTime: row.start_time,
+    publicToken: row.public_token,
+    booked: row.booked,
+  }));
 }
 
 export async function isFollowingVenue(agencyId: string, userId: string): Promise<boolean> {
@@ -159,19 +179,30 @@ export async function joinVenueFromTable(agencyId: string, consentText: string):
 export async function fetchVenueConsentLog(agencyId: string): Promise<VenueConsentEntry[]> {
   const { data, error } = await supabase
     .from('venue_consent_log')
-    .select('action, source, consent_text, name, phone, created_at')
+    .select('user_id, action, source, consent_text, name, phone, created_at, event:events(name)')
     .eq('agency_id', agencyId)
     .order('created_at', { ascending: true });
   if (error) throw error;
   return (
-    data as { action: VenueConsentEntry['action']; source: string | null; consent_text: string | null; name: string | null; phone: string | null; created_at: string }[]
+    data as unknown as {
+      user_id: string;
+      action: VenueConsentEntry['action'];
+      source: string | null;
+      consent_text: string | null;
+      name: string | null;
+      phone: string | null;
+      created_at: string;
+      event: { name: string } | null;
+    }[]
   ).map((row) => ({
+    userId: row.user_id,
     action: row.action,
     source: row.source,
     consentText: row.consent_text,
     name: row.name,
     phone: row.phone,
     createdAt: row.created_at,
+    eventName: row.event?.name ?? null,
   }));
 }
 

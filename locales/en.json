@@ -124,7 +124,8 @@
     "errors": {
       "companyNameRequired": "Enter your company name.",
       "cuiInvalid": "Enter a valid CUI (e.g. RO12345678)."
-    }
+    },
+    "editSubtitle": "The company name shows on new nights. Nights already created keep their current name."
   },
   "phoneAuth": {
     "phoneLabel": "Phone number",
@@ -1857,7 +1858,10 @@
       "alreadyBooked": "Already booked",
       "beFirst": "Be the first to book.",
       "comingUp": "Coming up at {{venue}}",
-      "bookShort": "Book"
+      "bookShort": "Book",
+      "bookedShort": "Booked",
+      "noBookingsYet": "No bookings yet. Send the night to customers from Bookings → Send to customers.",
+      "openShort": "Open"
     },
     "tabs": {
       "yourBooking": "Your booking",
@@ -1900,7 +1904,20 @@
       "optOut": "unsubscribed",
       "sourceTable": "table QR code",
       "sourceBooking": "ticked when booking",
-      "sourceFollow": "Subscribe button"
+      "sourceFollow": "Subscribe button",
+      "colEvent": "Night"
+    },
+    "subscribers": {
+      "title": "Subscribers",
+      "seeAll": "See all subscribers",
+      "count_one": "{{count}} subscriber",
+      "count_other": "{{count}} subscribers",
+      "remove": "Remove from list",
+      "removing": "Removing…",
+      "removeTitle": "Remove this subscriber?",
+      "removeBody": "{{name}} won't get your invitations anymore. The consent proof notes that you removed them. Use this when someone asks you to stop messaging them.",
+      "removeA11y": "Remove {{name}} from the list",
+      "firstAt": "First subscribed at {{event}}"
     }
   },
   "coverTheme": {

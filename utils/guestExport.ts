@@ -54,6 +54,7 @@ export async function shareConsentWorkbook(companyName: string, entries: VenueCo
       t('venue.consent.colPhone'),
       t('venue.consent.colAction'),
       t('venue.consent.colSource'),
+      t('venue.consent.colEvent'),
       t('venue.consent.colText'),
     ],
     ...entries.map((entry) => [
@@ -62,11 +63,12 @@ export async function shareConsentWorkbook(companyName: string, entries: VenueCo
       entry.phone !== null ? formatPhoneDisplay(entry.phone) : null,
       entry.action === 'consent' ? t('venue.consent.optIn') : t('venue.consent.optOut'),
       sourceLabel(entry.source),
+      entry.eventName,
       entry.consentText,
     ]),
   ];
   await shareWorkbook(
-    [{ name: t('venue.consent.sheetName'), rows, widths: [18, 24, 18, 14, 18, 60] }],
+    [{ name: t('venue.consent.sheetName'), rows, widths: [18, 24, 18, 14, 18, 24, 60] }],
     t('venue.consent.fileName'),
     companyName,
     t('venue.consent.dialogTitle'),

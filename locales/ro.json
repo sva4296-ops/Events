@@ -127,7 +127,8 @@
     "errors": {
       "companyNameRequired": "Introdu denumirea firmei.",
       "cuiInvalid": "Introdu un CUI valid (ex: RO12345678)."
-    }
+    },
+    "editSubtitle": "Numele firmei apare la serile noi. Serile deja create își păstrează numele de acum."
   },
   "phoneAuth": {
     "phoneLabel": "Număr de telefon",
@@ -1907,7 +1908,10 @@
       "alreadyBooked": "Au rezervat deja",
       "beFirst": "Fii primul care rezervă.",
       "comingUp": "Urmează la {{venue}}",
-      "bookShort": "Rezervă"
+      "bookShort": "Rezervă",
+      "bookedShort": "Rezervat",
+      "noBookingsYet": "Încă nu a rezervat nimeni. Trimite seara clienților din Rezervări → Trimite clienților.",
+      "openShort": "Deschide"
     },
     "tabs": {
       "yourBooking": "Rezervarea ta",
@@ -1950,7 +1954,21 @@
       "optOut": "dezabonat",
       "sourceTable": "cod QR de pe masă",
       "sourceBooking": "bifă la rezervare",
-      "sourceFollow": "buton Abonează-te"
+      "sourceFollow": "buton Abonează-te",
+      "colEvent": "Seara"
+    },
+    "subscribers": {
+      "title": "Abonați",
+      "seeAll": "Vezi toți abonații",
+      "count_one": "{{count}} abonat",
+      "count_few": "{{count}} abonați",
+      "count_other": "{{count}} de abonați",
+      "remove": "Scoate de pe listă",
+      "removing": "Se scoate…",
+      "removeTitle": "Scoți abonatul de pe listă?",
+      "removeBody": "{{name}} nu mai primește invitații de la tine. Rămâne notat în dovezile acordului că l-ai scos tu. Folosește asta când cineva îți cere să nu-i mai scrii.",
+      "removeA11y": "Scoate-l pe {{name}} de pe listă",
+      "firstAt": "Abonat prima dată la {{event}}"
     }
   },
   "coverTheme": {

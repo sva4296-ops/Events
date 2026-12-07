@@ -50,7 +50,7 @@ export interface VenueBooking {
   /** Initials of the latest few bookers ("AD"), never names. */
   bookerInitials: string[];
   /** The same venue's next nights (opened through their public link). */
-  upcoming: { eventId: string; name: string; date: string; startTime: string | null; publicToken: string }[];
+  upcoming: { eventId: string; name: string; date: string; startTime: string | null; publicToken: string; booked: boolean }[];
 }
 
 /** A customer who agreed to get the venue's invitations (venue_followers). */
@@ -65,12 +65,15 @@ export interface VenueFollower {
 
 /** One row of venue_consent_log: proof of a yes (consent) or a withdrawal (unsubscribe). */
 export interface VenueConsentEntry {
+  userId: string;
   action: 'consent' | 'unsubscribe';
   source: string | null;
   consentText: string | null;
   name: string | null;
   phone: string | null;
   createdAt: string;
+  /** The night they subscribed from; null for the table QR or before this was recorded. */
+  eventName: string | null;
 }
 
 /** Zone in the venue editor: id null = new. */

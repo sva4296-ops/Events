@@ -1,6 +1,6 @@
 import Feather from '@expo/vector-icons/Feather';
 import { File, Paths } from 'expo-file-system';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import * as Sharing from 'expo-sharing';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -10,15 +10,12 @@ import QRCode from 'react-native-qrcode-svg';
 import { Button, buttonLabelColor } from '@/components/Button';
 import { Header } from '@/components/Header';
 import { Screen } from '@/components/Screen';
-import { runWithBusy } from '@/components/BusyOverlay';
 import { Avatar } from '@/components/spontaneous/parts';
-import { fetchVenueConsentLog } from '@/data/venueRepository';
 import { useAgency } from '@/hooks/useAgency';
 import { useEvents } from '@/hooks/useEvents';
 import { useTheme } from '@/hooks/useTheme';
 import { useVenueFollowers } from '@/hooks/useVenue';
 import { formatPhoneDisplay } from '@/utils/countryCodes';
-import { shareConsentWorkbook } from '@/utils/guestExport';
 import { haptics } from '@/utils/haptics';
 import { reportSupabaseError } from '@/utils/reportError';
 import { spacing } from '@/utils/theme';
@@ -77,14 +74,6 @@ export default function VenueSendScreen() {
     });
   };
 
-  const exportConsent = () => {
-    if (agency === null) return;
-    void runWithBusy(
-      fetchVenueConsentLog(agency.id).then((entries) => shareConsentWorkbook(agency.companyName, entries, t)),
-      t('export.exporting'),
-    ).catch(reportSupabaseError);
-  };
-
   return (
     <Screen coverTheme={event.coverTheme} contentStyle={styles.content}>
       <Header title={t('venue.send.title')} subtitle={t('venue.send.subtitle')} showBack />
@@ -111,10 +100,10 @@ export default function VenueSendScreen() {
             onPress={shareTableQr}
           />
           <Button
-            label={t('venue.consent.export')}
+            label={t('venue.subscribers.seeAll')}
             variant="secondary"
-            icon={<Feather name="file-text" size={18} color={buttonLabelColor('secondary', tokens)} />}
-            onPress={exportConsent}
+            icon={<Feather name="users" size={18} color={buttonLabelColor('secondary', tokens)} />}
+            onPress={() => router.push('/venue-subscribers')}
           />
         </View>
       ) : null}

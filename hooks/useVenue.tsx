@@ -68,7 +68,7 @@ export function useVenue(eventId: string, token: string | null = null) {
   });
 
   const followMutation = useMutation({
-    mutationFn: (vars: { agencyId: string; follow: boolean }) => setVenueFollow(vars.agencyId, vars.follow, userId ?? ''),
+    mutationFn: (vars: { agencyId: string; follow: boolean }) => setVenueFollow(vars.agencyId, vars.follow, userId ?? '', eventId),
     onSettled: () => void queryClient.invalidateQueries({ queryKey }),
     onError: reportSupabaseError,
   });

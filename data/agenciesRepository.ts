@@ -15,6 +15,7 @@ function mapAgencyRow(row: AgencyRow): Agency {
     cui: row.cui,
     registrationNumber: row.registration_number,
     address: row.address,
+    followToken: row.follow_token,
   };
 }
 

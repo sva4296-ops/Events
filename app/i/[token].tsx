@@ -7,6 +7,7 @@ import { StyleSheet, Text } from 'react-native';
 import { Header } from '@/components/Header';
 import { Screen } from '@/components/Screen';
 import { fetchInviteEventIdByToken } from '@/data/eventsRepository';
+import { resolveVenueFollowToken, resolveVenueToken } from '@/data/venueRepository';
 import { useAuth } from '@/hooks/useAuth';
 import { useTheme } from '@/hooks/useTheme';
 import { setPendingRoute } from '@/utils/pendingRoute';
@@ -27,9 +28,15 @@ export default function InviteTokenScreen() {
 
   const query = useQuery({
     queryKey: ['inviteToken', token],
-    queryFn: async () => {
+    queryFn: async (): Promise<{ target: string } | null> => {
       try {
-        return await fetchInviteEventIdByToken(token as string);
+        // A personal invite token, then a venue night's booking link, then a venue's table QR.
+        const invited = await fetchInviteEventIdByToken(token as string);
+        if (invited !== null) return { target: `/invite/${invited}` };
+        const venue = await resolveVenueToken(token as string);
+        if (venue !== null) return { target: `/book/${venue}?t=${token ?? ''}` };
+        const table = await resolveVenueFollowToken(token as string);
+        return table !== null ? { target: `/venue-join/${token ?? ''}` } : null;
       } catch (err) {
         reportSupabaseError(err);
         throw err;
@@ -39,20 +46,20 @@ export default function InviteTokenScreen() {
     staleTime: Infinity,
     retry: 1,
   });
-  const eventId = query.data ?? null;
+  const resolved = query.data ?? null;
 
   useEffect(() => {
-    if (loading || eventId === null) return;
-    const target = `/invite/${eventId}` as const;
+    if (loading || resolved === null) return;
+    const { target } = resolved;
     if (user === null) {
       setPendingRoute(target);
       router.replace('/auth');
     } else {
       router.replace(target);
     }
-  }, [loading, eventId, user]);
+  }, [loading, resolved, user]);
 
-  const notFound = query.isError || (query.isSuccess && eventId === null);
+  const notFound = query.isError || (query.isSuccess && resolved === null);
 
   return (
     <Screen>

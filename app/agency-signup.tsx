@@ -20,15 +20,18 @@ import { reportSupabaseError } from '@/utils/reportError';
  * business details that account didn't have yet. Field UI + validation live
  * in components/AgencyFields.tsx, shared with app/edit-profile.tsx's
  * business-info section so the two forms can't drift apart.
+ * An existing agency owner (Profile's "Business account" row) lands here too:
+ * fields pre-filled, saving goes through updateAgency instead.
  */
 export default function AgencySignupScreen() {
   const { t } = useTranslation();
-  const { becomeAgency } = useAgency();
+  const { agency, becomeAgency, updateAgency } = useAgency();
+  const editing = agency !== null;
 
-  const [companyName, setCompanyName] = useState('');
-  const [cui, setCui] = useState('');
-  const [registrationNumber, setRegistrationNumber] = useState('');
-  const [address, setAddress] = useState('');
+  const [companyName, setCompanyName] = useState(agency?.companyName ?? '');
+  const [cui, setCui] = useState(agency?.cui ?? '');
+  const [registrationNumber, setRegistrationNumber] = useState(agency?.registrationNumber ?? '');
+  const [address, setAddress] = useState(agency?.address ?? '');
   const [errors, setErrors] = useState<AgencyFieldErrors>({});
   const [busy, setBusy] = useState(false);
 
@@ -39,12 +42,13 @@ export default function AgencySignupScreen() {
 
     setBusy(true);
     try {
-      await becomeAgency({
+      const info = {
         companyName: companyName.trim(),
         cui: cui.trim().toUpperCase(),
         registrationNumber: registrationNumber.trim().length > 0 ? registrationNumber.trim() : undefined,
         address: address.trim().length > 0 ? address.trim() : undefined,
-      });
+      };
+      await (editing ? updateAgency(info) : becomeAgency(info));
       router.back();
     } catch (err) {
       // Surfaces the real Postgres/Supabase message (e.g. an RLS policy
@@ -60,13 +64,23 @@ export default function AgencySignupScreen() {
       <Screen
         footer={
           <Button
-            label={busy ? t('agencySignup.creatingButton') : t('agencySignup.createButton')}
+            label={
+              editing
+                ? t('common.saveChanges')
+                : busy
+                  ? t('agencySignup.creatingButton')
+                  : t('agencySignup.createButton')
+            }
             disabled={busy}
             onPress={() => void submit()}
           />
         }
       >
-        <Header title={t('agencySignup.headline')} subtitle={t('agencySignup.subtitle')} showBack />
+        <Header
+          title={editing ? t('editProfile.businessSectionLabel') : t('agencySignup.headline')}
+          subtitle={editing ? t('agencySignup.editSubtitle') : t('agencySignup.subtitle')}
+          showBack
+        />
 
         <AgencyFields
           companyName={companyName}

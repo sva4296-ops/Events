@@ -1843,20 +1843,19 @@
       "customersTitle": "Customers who want invitations",
       "customersCount_one": "{{count}} customer agreed to get messages.",
       "customersCount_other": "{{count}} customers agreed to get messages.",
-      "noCustomers": "The list grows on its own: customers who book can tick that they want invitations, and others follow the venue from the night's page.",
+      "noCustomers": "The list grows on its own: customers scan the table code, tick it when booking, or subscribe from the night's page.",
       "sourceBooking": "ticked when booking",
-      "sourceFollow": "follows the venue",
+      "sourceFollow": "subscribed",
       "sendTo": "Send {{name}} a WhatsApp",
       "sent": "Sent",
-      "rule": "Direct messages only to customers who agreed. Status, story and the venue's group are fine anytime."
+      "rule": "Direct messages only to customers who agreed. Status, story and the venue's group are fine anytime.",
+      "sourceTable": "scanned the table code"
     },
     "tonight": {
       "invites": "{{venue}} invites you",
       "tonight": "tonight",
       "alreadyBooked": "Already booked",
       "beFirst": "Be the first to book.",
-      "follow": "Follow",
-      "following": "Following",
       "comingUp": "Coming up at {{venue}}",
       "bookShort": "Book"
     },
@@ -1865,6 +1864,43 @@
       "noTicket": "No booking yet",
       "noTicketSub": "Book in seconds and your ticket shows up here.",
       "editProgramme": "Edit tonight's programme"
+    },
+    "subscribe": {
+      "subscribe": "Subscribe",
+      "subscribed": "Subscribed",
+      "unsubscribe": "Unsubscribe",
+      "confirmTitle": "Unsubscribe?",
+      "confirmBody": "You won't get invitations from {{venue}} anymore. You can subscribe again anytime from the venue's page or by scanning the code on the table.",
+      "subtitle": "Want to be the first to hear about the venue's nights?",
+      "consent": "Yes, I want invitations from {{venue}} on WhatsApp. I can unsubscribe anytime in the app.",
+      "join": "I want invitations",
+      "joining": "Saving…",
+      "done": "Done",
+      "subscribedNote": "You're subscribed to {{venue}}. You'll get the nights' invitations on WhatsApp.",
+      "howToStop": "Only you can tick this box. Unsubscribe anytime with one button on the venue's page."
+    },
+    "tableQr": {
+      "title": "Table QR code",
+      "sub": "Print it and put it on the tables. Customers scan it, tick that they want invitations themselves, and join your list. The code never changes.",
+      "share": "Share the QR code",
+      "fileName": "table-qr-code"
+    },
+    "consent": {
+      "export": "Export proof of consent",
+      "dialogTitle": "Proof of consent",
+      "fileName": "consents",
+      "sheetName": "Consents",
+      "colDate": "Date",
+      "colName": "Name",
+      "colPhone": "Phone",
+      "colAction": "Action",
+      "colSource": "Source",
+      "colText": "Sentence ticked",
+      "optIn": "subscribed",
+      "optOut": "unsubscribed",
+      "sourceTable": "table QR code",
+      "sourceBooking": "ticked when booking",
+      "sourceFollow": "Subscribe button"
     }
   },
   "coverTheme": {

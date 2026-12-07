@@ -203,6 +203,8 @@ export interface Agency {
   cui: string;
   registrationNumber: string | null;
   address: string | null;
+  /** Permanent token for the venue's table QR (/i/<followToken>). */
+  followToken: string;
 }
 
 /**

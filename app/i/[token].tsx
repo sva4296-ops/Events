@@ -7,7 +7,7 @@ import { StyleSheet, Text } from 'react-native';
 import { Header } from '@/components/Header';
 import { Screen } from '@/components/Screen';
 import { fetchInviteEventIdByToken } from '@/data/eventsRepository';
-import { resolveVenueToken } from '@/data/venueRepository';
+import { resolveVenueFollowToken, resolveVenueToken } from '@/data/venueRepository';
 import { useAuth } from '@/hooks/useAuth';
 import { useTheme } from '@/hooks/useTheme';
 import { setPendingRoute } from '@/utils/pendingRoute';
@@ -28,13 +28,15 @@ export default function InviteTokenScreen() {
 
   const query = useQuery({
     queryKey: ['inviteToken', token],
-    queryFn: async (): Promise<{ eventId: string; venue: boolean } | null> => {
+    queryFn: async (): Promise<{ target: string } | null> => {
       try {
-        // A personal invite token first, then a venue's public booking link.
+        // A personal invite token, then a venue night's booking link, then a venue's table QR.
         const invited = await fetchInviteEventIdByToken(token as string);
-        if (invited !== null) return { eventId: invited, venue: false };
+        if (invited !== null) return { target: `/invite/${invited}` };
         const venue = await resolveVenueToken(token as string);
-        return venue !== null ? { eventId: venue, venue: true } : null;
+        if (venue !== null) return { target: `/book/${venue}?t=${token ?? ''}` };
+        const table = await resolveVenueFollowToken(token as string);
+        return table !== null ? { target: `/venue-join/${token ?? ''}` } : null;
       } catch (err) {
         reportSupabaseError(err);
         throw err;
@@ -45,20 +47,19 @@ export default function InviteTokenScreen() {
     retry: 1,
   });
   const resolved = query.data ?? null;
-  const eventId = resolved?.eventId ?? null;
 
   useEffect(() => {
     if (loading || resolved === null) return;
-    const target = resolved.venue ? `/book/${resolved.eventId}?t=${token ?? ''}` : `/invite/${resolved.eventId}`;
+    const { target } = resolved;
     if (user === null) {
       setPendingRoute(target);
       router.replace('/auth');
     } else {
       router.replace(target);
     }
-  }, [loading, resolved, user, token]);
+  }, [loading, resolved, user]);
 
-  const notFound = query.isError || (query.isSuccess && eventId === null);
+  const notFound = query.isError || (query.isSuccess && resolved === null);
 
   return (
     <Screen>

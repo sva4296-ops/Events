@@ -1893,20 +1893,19 @@
       "customersCount_one": "{{count}} client a acceptat să primească mesaje.",
       "customersCount_few": "{{count}} clienți au acceptat să primească mesaje.",
       "customersCount_other": "{{count}} de clienți au acceptat să primească mesaje.",
-      "noCustomers": "Lista crește singură: clienții care rezervă pot bifa că vor invitații, iar alții urmăresc localul din pagina serii.",
+      "noCustomers": "Lista crește singură: clienții scanează codul de pe masă, bifează la rezervare că vor invitații sau se abonează din pagina serii.",
       "sourceBooking": "a bifat la rezervare",
-      "sourceFollow": "urmărește localul",
+      "sourceFollow": "s-a abonat",
       "sendTo": "Trimite pe WhatsApp lui {{name}}",
       "sent": "Trimis",
-      "rule": "Mesaje directe doar clienților care au acceptat. Statusul, story-ul și grupul localului se pot folosi oricând."
+      "rule": "Mesaje directe doar clienților care au acceptat. Statusul, story-ul și grupul localului se pot folosi oricând.",
+      "sourceTable": "a scanat codul de pe masă"
     },
     "tonight": {
       "invites": "{{venue}} te invită",
       "tonight": "diseară",
       "alreadyBooked": "Au rezervat deja",
       "beFirst": "Fii primul care rezervă.",
-      "follow": "Urmărește",
-      "following": "Urmărești",
       "comingUp": "Urmează la {{venue}}",
       "bookShort": "Rezervă"
     },
@@ -1915,6 +1914,43 @@
       "noTicket": "Încă nu ai o rezervare",
       "noTicketSub": "Rezervi în câteva secunde și biletul apare aici.",
       "editProgramme": "Editează programul serii"
+    },
+    "subscribe": {
+      "subscribe": "Abonează-te",
+      "subscribed": "Abonat",
+      "unsubscribe": "Dezabonează-te",
+      "confirmTitle": "Te dezabonezi?",
+      "confirmBody": "Nu mai primești invitații de la {{venue}}. Te poți abona din nou oricând, de pe pagina localului sau scanând codul de pe masă.",
+      "subtitle": "Vrei să afli primul de serile localului?",
+      "consent": "Da, vreau invitații de la {{venue}} pe WhatsApp. Mă pot dezabona oricând din aplicație.",
+      "join": "Vreau invitații",
+      "joining": "Se salvează…",
+      "done": "Gata",
+      "subscribedNote": "Ești abonat la {{venue}}. Primești invitațiile serilor pe WhatsApp.",
+      "howToStop": "Bifa e doar a ta: nimeni nu o pune în locul tău. Te dezabonezi oricând, cu un buton, din pagina localului."
+    },
+    "tableQr": {
+      "title": "Cod QR pentru mese",
+      "sub": "Printează-l și pune-l pe mese. Clientul îl scanează, bifează singur că vrea invitații și intră pe lista ta. Codul nu se schimbă.",
+      "share": "Distribuie codul QR",
+      "fileName": "cod-qr-mese"
+    },
+    "consent": {
+      "export": "Exportă dovezile acordului",
+      "dialogTitle": "Dovezile acordului",
+      "fileName": "acorduri",
+      "sheetName": "Acorduri",
+      "colDate": "Data",
+      "colName": "Nume",
+      "colPhone": "Telefon",
+      "colAction": "Acțiune",
+      "colSource": "De unde",
+      "colText": "Textul bifat",
+      "optIn": "abonat",
+      "optOut": "dezabonat",
+      "sourceTable": "cod QR de pe masă",
+      "sourceBooking": "bifă la rezervare",
+      "sourceFollow": "buton Abonează-te"
     }
   },
   "coverTheme": {

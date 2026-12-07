@@ -292,6 +292,7 @@ export interface AgencyRow {
   registration_number: string | null;
   address: string | null;
   created_at: string;
+  follow_token: string;
   /** Agency-account-level capabilities from the Agenție pricing tier — not
    * per-event, so they live here rather than on plan_features. Added by
    * 20260824000002_agency_plan_capabilities.sql; see that migration and

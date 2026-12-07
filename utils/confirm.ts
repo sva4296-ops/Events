@@ -35,3 +35,15 @@ export function confirmCloseEvent(name: string, onConfirm: () => void): void {
     ],
   });
 }
+
+/** Before a customer leaves a venue's invitation list (the in-app "STOP"). */
+export function confirmUnsubscribe(venue: string, onConfirm: () => void | Promise<unknown>): void {
+  showDialog({
+    title: i18n.t('venue.subscribe.confirmTitle'),
+    message: i18n.t('venue.subscribe.confirmBody', { venue }),
+    buttons: [
+      { label: i18n.t('common.cancel'), style: 'cancel' },
+      { label: i18n.t('venue.subscribe.unsubscribe'), style: 'destructive', onPress: () => void onConfirm() },
+    ],
+  });
+}

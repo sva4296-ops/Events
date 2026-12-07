@@ -1,5 +1,5 @@
 import { supabase } from '@/data/supabaseClient';
-import type { VenueBooking, VenueFollower, VenueZoneInput } from '@/types/venue';
+import type { VenueBooking, VenueConsentEntry, VenueFollower, VenueZoneInput } from '@/types/venue';
 
 /**
  * Venue events ("Local"): booking page data, booking, followers, zones,
@@ -128,6 +128,53 @@ export async function setVenueFollow(agencyId: string, follow: boolean, userId: 
   if (error) throw error;
 }
 
+/** The venue's permanent table QR token (agencies.follow_token), anon. Null when unknown. */
+export async function resolveVenueFollowToken(token: string): Promise<{ agencyId: string; companyName: string } | null> {
+  const { data, error } = await supabase.rpc('resolve_venue_follow_token', { p_token: token });
+  if (error) throw error;
+  const row = (data as { agency_id: string; company_name: string }[])[0];
+  return row === undefined ? null : { agencyId: row.agency_id, companyName: row.company_name };
+}
+
+export async function isFollowingVenue(agencyId: string, userId: string): Promise<boolean> {
+  const { data, error } = await supabase
+    .from('venue_followers')
+    .select('agency_id')
+    .eq('agency_id', agencyId)
+    .eq('user_id', userId)
+    .maybeSingle();
+  if (error) throw error;
+  return data !== null;
+}
+
+/** Customer joins from the table QR; consentText is the exact sentence they ticked. */
+export async function joinVenueFromTable(agencyId: string, consentText: string): Promise<void> {
+  const { error } = await supabase
+    .from('venue_followers')
+    .upsert({ agency_id: agencyId, source: 'table', consent_text: consentText }, { onConflict: 'agency_id,user_id', ignoreDuplicates: true });
+  if (error) throw error;
+}
+
+/** Venue owner only (RLS, 20261119000001): every yes and every withdrawal, oldest first. */
+export async function fetchVenueConsentLog(agencyId: string): Promise<VenueConsentEntry[]> {
+  const { data, error } = await supabase
+    .from('venue_consent_log')
+    .select('action, source, consent_text, name, phone, created_at')
+    .eq('agency_id', agencyId)
+    .order('created_at', { ascending: true });
+  if (error) throw error;
+  return (
+    data as { action: VenueConsentEntry['action']; source: string | null; consent_text: string | null; name: string | null; phone: string | null; created_at: string }[]
+  ).map((row) => ({
+    action: row.action,
+    source: row.source,
+    consentText: row.consent_text,
+    name: row.name,
+    phone: row.phone,
+    createdAt: row.created_at,
+  }));
+}
+
 /** Venue owner only (RLS). Newest first. */
 export async function fetchVenueFollowers(agencyId: string): Promise<VenueFollower[]> {
   const { data, error } = await supabase
@@ -136,7 +183,7 @@ export async function fetchVenueFollowers(agencyId: string): Promise<VenueFollow
     .eq('agency_id', agencyId)
     .order('created_at', { ascending: false });
   if (error) throw error;
-  return (data as { user_id: string; name: string | null; phone: string | null; source: 'booking' | 'follow'; created_at: string }[]).map(
+  return (data as { user_id: string; name: string | null; phone: string | null; source: VenueFollower['source']; created_at: string }[]).map(
     (row) => ({ userId: row.user_id, name: row.name, phone: row.phone, source: row.source, createdAt: row.created_at }),
   );
 }

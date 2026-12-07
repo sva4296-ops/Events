@@ -16,6 +16,7 @@ import type { AppEvent } from '@/types/event';
 import type { VenueBooking } from '@/types/venue';
 import { daysUntilEvent } from '@/utils/format';
 import { floatingTabBar, gSpace, tabBarBottomInset } from '@/utils/guestTheme';
+import { confirmUnsubscribe } from '@/utils/confirm';
 import { haptics } from '@/utils/haptics';
 import { AVATAR_COLORS, AVATAR_INK, formatSpontaneousWhen } from '@/utils/spontaneous';
 import { themeRadius } from '@/utils/themeTokens';
@@ -130,7 +131,7 @@ export function VenueLineup({ venue }: { venue: VenueBooking }) {
   );
 }
 
-/** The venue: name, area, Follow / Following. */
+/** The venue: name, area, Subscribe / Subscribed (unsubscribing asks first). */
 export function VenuePlaceCard({ venue, owner }: { venue: VenueBooking; owner: boolean }) {
   const { t } = useTranslation();
   const { tokens } = useTheme();
@@ -154,7 +155,13 @@ export function VenuePlaceCard({ venue, owner }: { venue: VenueBooking; owner: b
         <TouchableOpacity
           onPress={() => {
             haptics.tap();
-            if (venue.agencyId !== null) setFollow({ agencyId: venue.agencyId, follow: !venue.following });
+            const agencyId = venue.agencyId;
+            if (agencyId === null) return;
+            if (venue.following) {
+              confirmUnsubscribe(name, () => setFollow({ agencyId, follow: false }));
+            } else {
+              setFollow({ agencyId, follow: true });
+            }
           }}
           accessibilityRole="button"
           accessibilityState={{ selected: venue.following }}
@@ -166,7 +173,7 @@ export function VenuePlaceCard({ venue, owner }: { venue: VenueBooking; owner: b
           ]}
         >
           <Text style={[styles.followText, { color: venue.following ? tokens.onAccent : tokens.accentText }]}>
-            {venue.following ? t('venue.tonight.following') : t('venue.tonight.follow')}
+            {venue.following ? t('venue.subscribe.subscribed') : t('venue.subscribe.subscribe')}
           </Text>
         </TouchableOpacity>
       ) : null}

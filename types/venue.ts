@@ -59,7 +59,17 @@ export interface VenueFollower {
   name: string | null;
   /** Digits only, like users.phone. */
   phone: string | null;
-  source: 'booking' | 'follow';
+  source: 'booking' | 'follow' | 'table';
+  createdAt: string;
+}
+
+/** One row of venue_consent_log: proof of a yes (consent) or a withdrawal (unsubscribe). */
+export interface VenueConsentEntry {
+  action: 'consent' | 'unsubscribe';
+  source: string | null;
+  consentText: string | null;
+  name: string | null;
+  phone: string | null;
   createdAt: string;
 }
 

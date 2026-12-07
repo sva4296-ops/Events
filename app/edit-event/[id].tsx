@@ -7,6 +7,7 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, StyleSheet, Touchabl
 import { AiWriteButton } from '@/components/AiWriteButton';
 import { Button } from '@/components/Button';
 import { DateTimeField } from '@/components/DateTimeField';
+import { EndDateField } from '@/components/EndDateField';
 import { Field } from '@/components/Field';
 import { LocationField } from '@/components/LocationField';
 import { Header } from '@/components/Header';
@@ -14,8 +15,8 @@ import { ListGroup, ListRow } from '@/components/ListGroup';
 import { Screen } from '@/components/Screen';
 import { useEvents } from '@/hooks/useEvents';
 import { useTheme } from '@/hooks/useTheme';
-import { confirmDelete } from '@/utils/confirm';
-import { formatEventDate } from '@/utils/format';
+import { confirmCloseEvent, confirmDelete } from '@/utils/confirm';
+import { formatEventDate, hasEndDate } from '@/utils/format';
 import { parseIsoDate, parseTimeString, toIsoDate, toTimeString } from '@/utils/dateInput';
 import { reportSupabaseError } from '@/utils/reportError';
 import { parseSpotLimit } from '@/utils/spontaneous';
@@ -30,6 +31,7 @@ export default function EditEventScreen() {
 
   const [name, setName] = useState(event?.name ?? '');
   const [date, setDate] = useState(event?.date ?? '');
+  const [endDate, setEndDate] = useState<string | null>(event?.endDate ?? null);
   const [location, setLocation] = useState(event?.location ?? '');
   const [welcomeMessage, setWelcomeMessage] = useState(event?.welcomeMessage ?? '');
   const [deleting, setDeleting] = useState(false);
@@ -54,11 +56,14 @@ export default function EditEventScreen() {
     );
   }
 
+  const withEndDate = hasEndDate(event.type);
+
   const save = async () => {
     try {
       await updateEvent(event.id, {
         name,
         date,
+        ...(withEndDate ? { endDate } : {}),
         location,
         welcomeMessage,
         ...(event.type === 'venue' ? { startTime: startTime.trim().length > 0 ? startTime : null } : {}),
@@ -85,6 +90,13 @@ export default function EditEventScreen() {
           setDeleting(false);
           reportSupabaseError(error);
         });
+    });
+
+  const close = () =>
+    confirmCloseEvent(event.name, () => {
+      updateEvent(event.id, { closedAt: new Date().toISOString() })
+        .then(() => router.dismissTo('/'))
+        .catch(reportSupabaseError);
     });
 
   return (
@@ -133,8 +145,14 @@ export default function EditEventScreen() {
           mode="date"
           value={parseIsoDate(date)}
           displayValue={date.trim().length === 0 ? t('editEventForm.selectDate') : formatEventDate(date)}
-          onChange={(selected) => setDate(toIsoDate(selected))}
+          onChange={(selected) => {
+            const next = toIsoDate(selected);
+            setDate(next);
+            // An end date before the new start falls back to "same day".
+            if (endDate !== null && endDate.trim().length > 0 && endDate < next) setEndDate('');
+          }}
         />
+        {withEndDate ? <EndDateField startDate={date} value={endDate} onChange={setEndDate} /> : null}
         {event.type === 'spontaneous' || event.type === 'venue' ? (
           <DateTimeField
             label={t('spontaneous.wizard.timeLabel')}
@@ -196,6 +214,11 @@ export default function EditEventScreen() {
               value={event.coOrganizers.length > 0 ? String(event.coOrganizers.length) : undefined}
               onPress={() => router.push(`/co-organizers/${event.id}`)}
             />
+          </ListGroup>
+        ) : null}
+        {withEndDate ? (
+          <ListGroup>
+            <ListRow icon="flag" label={t('endDate.closeButton')} description={t('endDate.closeHint')} onPress={close} />
           </ListGroup>
         ) : null}
       </Screen>

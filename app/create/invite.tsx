@@ -16,6 +16,7 @@ import { AiWriteButton } from "@/components/AiWriteButton";
 import { Button } from "@/components/Button";
 import { CoverArt } from "@/components/CoverArt";
 import { DateTimeField } from "@/components/DateTimeField";
+import { EndDateField } from "@/components/EndDateField";
 import { defaultCover, EventCover } from "@/components/EventCover";
 import { Field } from "@/components/Field";
 import { Header } from "@/components/Header";
@@ -27,7 +28,7 @@ import { useEventDraft } from "@/hooks/useEventDraft";
 import { useTheme } from "@/hooks/useTheme";
 import { coverThemesFor, getCoverTheme, suggestedCoverTheme } from "@/utils/coverThemes";
 import { parseIsoDate, parseTimeString, toIsoDate, toTimeString } from "@/utils/dateInput";
-import { formatEventDate } from "@/utils/format";
+import { formatEventDate, hasEndDate } from "@/utils/format";
 import { haptics } from "@/utils/haptics";
 import { wizardStep } from "@/utils/spontaneous";
 import { spacing } from "@/utils/theme";
@@ -256,11 +257,24 @@ export default function ComposeInviteScreen() {
           value={parseIsoDate(draft.date)}
           displayValue={draft.date.trim().length === 0 ? t("editEventForm.selectDate") : formatEventDate(draft.date)}
           onChange={(selected) => {
-            updateDraft({ date: toIsoDate(selected) });
+            const date = toIsoDate(selected);
+            // An end date before the new start falls back to "same day".
+            const endDate = draft.endDate !== null && draft.endDate.trim().length > 0 && draft.endDate < date ? "" : draft.endDate;
+            updateDraft({ date, endDate });
             setError(null);
           }}
           minimumDate={todayAtLocalMidnight()}
         />
+        {hasEndDate(draft.type) ? (
+          <EndDateField
+            startDate={draft.date}
+            value={draft.endDate}
+            onChange={(endDate) => {
+              updateDraft({ endDate });
+              setError(null);
+            }}
+          />
+        ) : null}
         {spontaneous || venue ? (
           <DateTimeField
             label={t("spontaneous.wizard.timeLabel")}

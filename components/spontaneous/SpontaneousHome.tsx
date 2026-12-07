@@ -28,7 +28,7 @@ import { useSpontaneous } from "@/hooks/useSpontaneous";
 import { useTheme } from "@/hooks/useTheme";
 import type { AppEvent } from "@/types/event";
 import type { Moment } from "@/types/guest";
-import { daysUntilEvent, isEventPast } from "@/utils/format";
+import { daysUntilEvent, isEventFinished } from "@/utils/format";
 import { floatingTabBar, gSpace, tabBarBottomInset } from "@/utils/guestTheme";
 import { haptics } from "@/utils/haptics";
 import { staggerIn } from "@/utils/motion";
@@ -73,7 +73,7 @@ export function SpontaneousHome({
   const totalVotes = content?.pollVotes.length ?? 0;
   const template = event.template ?? "party";
   // Same rule as the tabs layout: Invitați is the organizers' and closes once the night is over.
-  const canOpenGuests = owner && !isEventPast(event.date);
+  const canOpenGuests = owner && !isEventFinished(event);
 
   return (
     <View style={styles.wrap}>

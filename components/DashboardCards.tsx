@@ -12,7 +12,7 @@ import { currentStage, stageKeys } from '@/components/StoryTimeline';
 import { useTheme } from '@/hooks/useTheme';
 import type { AppEvent } from '@/types/event';
 import { eventTypeLabel } from '@/utils/eventTypes';
-import { countRsvps, daysUntilEvent, eventShortSubtitle } from '@/utils/format';
+import { countRsvps, daysUntilEvent, eventShortSubtitle, isEventFinished } from '@/utils/format';
 import { spacing } from '@/utils/theme';
 import { pastCoverShade, themeRadius, typeface } from '@/utils/themeTokens';
 
@@ -104,7 +104,7 @@ export function DashboardHero({
   const { t } = useTranslation();
   const { tokens } = useTheme();
   const days = daysUntilEvent(event.date);
-  const past = days !== null && days < 0;
+  const past = isEventFinished(event);
   const stage = currentStage(days);
   const stageName = t(stageKeys(event)[stage] ?? 'onboarding.stageJourney');
   const counts = countRsvps(event.guests);
@@ -220,7 +220,7 @@ export function DashboardRow({
           coverTheme={event.coverTheme}
           photoPath={event.coverPhotoPath}
           thumbnail
-          style={[styles.thumb, days !== null && days < 0 && styles.pastThumb]}
+          style={[styles.thumb, isEventFinished(event) && styles.pastThumb]}
         />
         {role !== null ? (
           <View style={styles.roleOnThumb}>

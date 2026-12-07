@@ -29,7 +29,7 @@ import { useTheme } from '@/hooks/useTheme';
 import type { ScheduleItem } from '@/types/guest';
 import { isStoryReady } from '@/utils/eventStory';
 import { FUND_ENABLED } from '@/utils/features';
-import { daysUntilEvent, isEventPast } from '@/utils/format';
+import { daysUntilEvent, isEventFinished } from '@/utils/format';
 import { haptics } from '@/utils/haptics';
 import { floatingTabBar, gSpace, tabBarBottomInset } from '@/utils/guestTheme';
 import { staggerIn } from '@/utils/motion';
@@ -199,7 +199,7 @@ function StoryAcasa() {
 
   const owner = isOwner(event);
   // Finished events are an archive: moments can't be edited or deleted there.
-  const canEditMoments = owner && (event === undefined || !isEventPast(event.date));
+  const canEditMoments = owner && (event === undefined || !isEventFinished(event));
   // Your own moments; the event owner can also edit co-organizers' moments
   // (same rule as the moments RLS policies).
   const canEditMoment = (organizerId: string) =>
@@ -236,10 +236,10 @@ function StoryAcasa() {
           /> : null}
 
         {/* Organizer's checklist while the event is still ahead. */}
-        {owner && event !== undefined && !isEventPast(event.date) ? <NextSteps eventId={id} /> : null}
+        {owner && event !== undefined && !isEventFinished(event) ? <NextSteps eventId={id} /> : null}
 
         {/* Finished event with its album ready: the story of the whole thing. */}
-        {event !== undefined && isEventPast(event.date) && isStoryReady(event) ? <StoryEntryCard event={event} /> : null}
+        {event !== undefined && isEventFinished(event) && isStoryReady(event) ? <StoryEntryCard event={event} /> : null}
 
         {event !== undefined ? <UpNextCard eventId={id} date={event.date} schedule={content.schedule} /> : null}
 
@@ -320,7 +320,7 @@ function StoryAcasa() {
       </GuestScreen>
 
       {/* No new moments once the event is over: the story is in the album now. */}
-      {owner && (event === undefined || !isEventPast(event.date)) ? (
+      {owner && (event === undefined || !isEventFinished(event)) ? (
         <PostMomentBar
           targetRef={postMomentRef}
           label={t('acasa.postMoment')}

@@ -2025,5 +2025,14 @@
   "guestRemoved": {
     "title": "Nu mai faci parte din eveniment",
     "body": "Organizatorul te-a scos din lista de invitați."
+  },
+  "endDate": {
+    "openEnded": "Fără dată de final (îl închei tu)",
+    "label": "Se încheie pe",
+    "hint": "Până atunci invitații au acces la tot; după, rămân doar Acasă și Albumul.",
+    "closeButton": "Încheie evenimentul",
+    "closeHint": "Invitații vor vedea doar Acasă și Albumul.",
+    "closeTitle": "Închei evenimentul?",
+    "closeBody": "„{{name}}” devine arhivă: rămân doar Acasă și Albumul, iar chatul se șterge mâine."
   }
 }

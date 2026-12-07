@@ -12,7 +12,7 @@ import { useTheme } from '@/hooks/useTheme';
 import type { Invitation } from '@/utils/invitations';
 import { EventTypeIcon } from '@/components/EventTypeIcon';
 import { eventTypeLabel, getEventType } from '@/utils/eventTypes';
-import { daysUntilEvent, eventShortSubtitle } from '@/utils/format';
+import { eventShortSubtitle, isEventFinished } from '@/utils/format';
 import { spacing } from '@/utils/theme';
 import { themeRadius, typeface } from '@/utils/themeTokens';
 
@@ -38,8 +38,7 @@ export function InvitationListItem({
   const { t } = useTranslation();
   const { tokens } = useTheme();
   const type = getEventType(event.type);
-  const days = daysUntilEvent(event.date);
-  const past = days !== null && days < 0;
+  const past = isEventFinished(event);
 
   return (
     <ScaleTouchable

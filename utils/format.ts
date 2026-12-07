@@ -1,4 +1,4 @@
-import type { AppEvent, Guest, RsvpCounts } from '@/types/event';
+import type { AppEvent, EventTypeId, Guest, RsvpCounts } from '@/types/event';
 import i18n from '@/utils/i18n';
 
 /**
@@ -79,6 +79,18 @@ export function eventStartTime(value: string, scheduleTimes: readonly string[]):
 export function isEventPast(value: string): boolean {
   const days = daysUntilEvent(value);
   return days !== null && days < 0;
+}
+
+/** Single-day types end with their day; the rest pick an end date or stay open until closed. */
+export function hasEndDate(type: EventTypeId | null): boolean {
+  return type !== 'wedding' && type !== 'baptism' && type !== 'birthday' && type !== 'memorial';
+}
+
+/** Over: closed by hand, or past its last day. Mirrors public.event_last_day (20261207000001). */
+export function isEventFinished(event: Pick<AppEvent, 'type' | 'date' | 'endDate' | 'closedAt'>): boolean {
+  if (event.closedAt !== null) return true;
+  if (!hasEndDate(event.type)) return isEventPast(event.date);
+  return event.endDate !== null && isEventPast(event.endDate);
 }
 
 /**

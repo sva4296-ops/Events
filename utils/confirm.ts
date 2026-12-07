@@ -23,3 +23,15 @@ export function confirmDelete(title: string, message: string, onConfirm: () => v
     ],
   });
 }
+
+/** Before an organizer closes an open-ended event by hand: it becomes an archive (Acasă + Album). */
+export function confirmCloseEvent(name: string, onConfirm: () => void): void {
+  showDialog({
+    title: i18n.t('endDate.closeTitle'),
+    message: i18n.t('endDate.closeBody', { name }),
+    buttons: [
+      { label: i18n.t('common.cancel'), style: 'cancel' },
+      { label: i18n.t('endDate.closeButton'), style: 'destructive', onPress: onConfirm },
+    ],
+  });
+}

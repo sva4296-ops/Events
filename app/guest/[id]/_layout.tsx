@@ -20,7 +20,7 @@ import { GuestEventProvider } from '@/hooks/useGuestEvent';
 import { useEvents } from '@/hooks/useEvents';
 import { useKickWhenRemoved } from '@/hooks/useKickWhenRemoved';
 import { FUND_ENABLED } from '@/utils/features';
-import { daysUntilEvent, formatShortDate, isEventPast } from '@/utils/format';
+import { daysUntilEvent, formatShortDate, isEventFinished } from '@/utils/format';
 import { haptics } from '@/utils/haptics';
 import { floatingTabBar, guest, tabBarBottomInset } from '@/utils/guestTheme';
 
@@ -91,7 +91,7 @@ export default function GuestEventLayout() {
   }
   // A finished event is an archive: only Acasă (its moments) and the Album
   // stay; no guest list, details, fund, chat or live, and nothing to edit.
-  const past = event !== undefined && !restaurant && isEventPast(event.date);
+  const past = event !== undefined && !restaurant && isEventFinished(event);
   // Fund hidden for now (utils/features.ts): an old link to it lands on Acasă.
   // A spontaneous event's Fond tab is the bill split, not the fund, so it stays.
   // Spontaneous (bill split) and venue (ticket) nights reuse the Fond tab for something else.

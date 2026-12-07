@@ -26,6 +26,10 @@ export interface EventRow {
   type: EventTypeRow;
   name: string;
   event_date: string | null;
+  /** Last day for types that aren't single-day; null = open until closed (20261207000001). */
+  end_date?: string | null;
+  /** Set when the organizer closed the event by hand. */
+  closed_at?: string | null;
   location: string | null;
   welcome_message: string | null;
   /** Organizer's own WhatsApp invitation line (20261014000002). */

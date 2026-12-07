@@ -27,10 +27,9 @@ import { useTheme } from '@/hooks/useTheme';
 import { useUserProfile } from '@/hooks/useUserProfile';
 import i18n from '@/utils/i18n';
 import { compareEventsByDate } from '@/utils/eventOrder';
-import { confirmDelete } from '@/utils/confirm';
-import { isEventPast } from '@/utils/format';
+import { confirmCloseEvent, confirmDelete } from '@/utils/confirm';
+import { hasEndDate, isEventFinished } from '@/utils/format';
 import { reportSupabaseError } from '@/utils/reportError';
-import { daysUntilEvent } from '@/utils/format';
 import { myInvitations } from '@/utils/invitations';
 import { staggerIn } from '@/utils/motion';
 import { canOpenEventPage } from '@/utils/spontaneous';
@@ -78,7 +77,7 @@ export default function DashboardScreen() {
   );
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const { events, hydrated, isOwner, isPrimaryOwner, isRestaurant, deleteEvent } = useEvents();
+  const { events, hydrated, isOwner, isPrimaryOwner, isRestaurant, deleteEvent, updateEvent } = useEvents();
   const { resetDraft } = useEventDraft();
   const { tokens } = useTheme();
   const { firstName, lastName, avatarUrl, avatarCacheKey } = useUserProfile();
@@ -89,7 +88,7 @@ export default function DashboardScreen() {
   const managesEvent = (event: (typeof events)[number]) => isOwner(event) || isRestaurant(event);
   const ownedEvents = events.filter(managesEvent).sort(compareEventsByDate);
   // "Up next" is only what's still ahead; finished events get their own section.
-  const isFinished = (event: (typeof events)[number]) => (daysUntilEvent(event.date) ?? 0) < 0;
+  const isFinished = (event: (typeof events)[number]) => isEventFinished(event);
   const upcomingEvents = ownedEvents.filter((event) => !isFinished(event));
   const finishedEvents = ownedEvents.filter(isFinished);
   const nextEvent = upcomingEvents[0];
@@ -113,11 +112,21 @@ export default function DashboardScreen() {
   const menuFor = (event: (typeof events)[number]): EventMenuAction[] => {
     if (isRestaurant(event)) return [];
     const actions: EventMenuAction[] = [];
-    if (isOwner(event) && !isEventPast(event.date)) {
+    if (isOwner(event) && !isEventFinished(event)) {
       actions.push({
         id: 'edit',
         title: t('common.edit'),
         onPress: () => router.push(`/edit-event/${event.id}`),
+      });
+    }
+    if (isOwner(event) && hasEndDate(event.type) && !isEventFinished(event)) {
+      actions.push({
+        id: 'close',
+        title: t('endDate.closeButton'),
+        onPress: () =>
+          confirmCloseEvent(event.name, () => {
+            updateEvent(event.id, { closedAt: new Date().toISOString() }).catch(reportSupabaseError);
+          }),
       });
     }
     if (isPrimaryOwner(event)) {

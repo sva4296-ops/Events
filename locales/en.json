@@ -1975,5 +1975,14 @@
   "guestRemoved": {
     "title": "You are no longer on this event",
     "body": "The organizer removed you from the guest list."
+  },
+  "endDate": {
+    "openEnded": "No end date (you close it)",
+    "label": "Ends on",
+    "hint": "Until then guests see everything; afterwards only Home and the Album.",
+    "closeButton": "Close event",
+    "closeHint": "Guests will only see Home and the Album.",
+    "closeTitle": "Close this event?",
+    "closeBody": "“{{name}}” becomes an archive: only Home and the Album stay, and the chat is cleared tomorrow."
   }
 }

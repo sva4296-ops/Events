@@ -6,6 +6,7 @@ const EMPTY_DRAFT: EventDraft = {
   type: null,
   name: '',
   date: '',
+  endDate: '',
   location: '',
   welcomeMessage: '',
   template: null,

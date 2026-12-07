@@ -12,7 +12,7 @@ import { useTheme } from '@/hooks/useTheme';
 import type { AppEvent } from '@/types/event';
 import { EVENT_COVERS } from '@/utils/eventCovers';
 import { eventTypeLabel, getEventType } from '@/utils/eventTypes';
-import { countRsvps, daysUntilEvent, eventShortSubtitle } from '@/utils/format';
+import { countRsvps, daysUntilEvent, eventShortSubtitle, isEventFinished } from '@/utils/format';
 import { spacing } from '@/utils/theme';
 import { imageScrim, onImage, onImageMuted, pastCoverShade, themeRadius, typeface } from '@/utils/themeTokens';
 
@@ -55,15 +55,15 @@ export function EventListItem({
   const days = daysUntilEvent(event.date);
   const stage = currentStage(days);
   // An event that already happened: grey band, whole card dimmed.
-  const past = days !== null && days < 0;
+  const past = isEventFinished(event);
 
   const countdown =
     days === null
       ? null
-      : days === 0
-        ? t('home.countdownToday')
-        : days < 0
-          ? t('home.countdownPast')
+      : past
+        ? t('home.countdownPast')
+        : days <= 0
+          ? t('home.countdownToday')
           : t('home.countdown', { count: days });
 
   return (

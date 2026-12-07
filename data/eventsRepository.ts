@@ -73,6 +73,8 @@ function mapEventRow(row: EventWithGuestsRow): AppEvent {
     type: row.type,
     name: row.name,
     date: row.event_date ?? '',
+    endDate: row.end_date ?? null,
+    closedAt: row.closed_at ?? null,
     location: row.location ?? '',
     welcomeMessage: row.welcome_message ?? '',
     inviteIntro: row.invite_intro ?? '',
@@ -140,6 +142,7 @@ export async function insertEvent(
       type: draft.type ?? 'other',
       name: draft.name.trim(),
       event_date: draft.date.trim().length > 0 ? draft.date.trim() : null,
+      end_date: endDateColumn(draft.endDate, draft.date),
       location: draft.location.trim(),
       welcome_message: draft.welcomeMessage.trim(),
       cover_theme: draft.coverTheme,
@@ -186,6 +189,13 @@ export async function insertEvent(
   return event;
 }
 
+/** null = open-ended; '' follows the start date (ignored by single-day types, see utils/format.ts). */
+function endDateColumn(endDate: string | null, date: string): string | null {
+  if (endDate === null) return null;
+  const value = endDate.trim().length > 0 ? endDate.trim() : date.trim();
+  return value.length > 0 ? value : null;
+}
+
 export async function updateEventRow(
   eventId: string,
   patch: Partial<Omit<AppEvent, 'id' | 'owner_id' | 'agency_id' | 'guests' | 'createdAt' | 'planTier' | 'planPurchasedAt'>>,
@@ -196,6 +206,8 @@ export async function updateEventRow(
   if (patch.date !== undefined) {
     columns.event_date = patch.date.trim().length > 0 ? patch.date.trim() : null;
   }
+  if (patch.endDate !== undefined) columns.end_date = endDateColumn(patch.endDate, patch.date ?? '');
+  if (patch.closedAt !== undefined) columns.closed_at = patch.closedAt;
   if (patch.location !== undefined) columns.location = patch.location;
   if (patch.welcomeMessage !== undefined) columns.welcome_message = patch.welcomeMessage;
   if (patch.coverTheme !== undefined) columns.cover_theme = patch.coverTheme;

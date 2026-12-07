@@ -104,6 +104,10 @@ export interface AppEvent {
   name: string;
   /** Free-form date string as typed by the organizer, ideally `YYYY-MM-DD`. */
   date: string;
+  /** Last day, for types with hasEndDate(); null = open until the organizer closes it. */
+  endDate: string | null;
+  /** When the organizer closed it by hand (utils/format.ts isEventFinished). */
+  closedAt: string | null;
   location: string;
   welcomeMessage: string;
   /** Organizer's own line in the WhatsApp/SMS invitation; '' = the default per-type line. */
@@ -162,6 +166,8 @@ export interface EventDraft {
   type: EventTypeId | null;
   name: string;
   date: string;
+  /** hasEndDate() types: '' = same day as `date`, null = open until closed. */
+  endDate: string | null;
   location: string;
   welcomeMessage: string;
   /** Spontaneous only; ignored for every other type. */

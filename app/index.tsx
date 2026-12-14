@@ -15,11 +15,12 @@ import { useUnreadChats } from '@/hooks/useUnreadChats';
 import { useUserProfile } from '@/hooks/useUserProfile';
 import { confirmCloseEvent, confirmDelete } from '@/utils/confirm';
 import { compareEventsByDate } from '@/utils/eventOrder';
-import { hasEndDate, isEventFinished } from '@/utils/format';
+import { daysUntilEvent, hasEndDate, isEventFinished } from '@/utils/format';
 import i18n from '@/utils/i18n';
 import { myInvitations } from '@/utils/invitations';
 import { reportSupabaseError } from '@/utils/reportError';
 import { spaceOfEvent } from '@/utils/spaces';
+import { isNightOver } from '@/utils/venueStats';
 
 function todayLabel(): string {
   const label = new Date().toLocaleDateString(i18n.language, {
@@ -67,7 +68,10 @@ export default function DashboardScreen() {
     .filter((event) => managesEvent(event) && spaceOfEvent(event, agency) === space)
     .sort(compareEventsByDate);
   // "Up next" is only what's still ahead; finished events get their own section.
-  const isFinished = (event: (typeof events)[number]) => isEventFinished(event);
+  const isFinished = (event: (typeof events)[number]) =>
+    space === 'venue'
+      ? isNightOver(daysUntilEvent(event.endDate ?? event.date), event.closedAt !== null)
+      : isEventFinished(event);
   const upcomingEvents = ownedEvents.filter((event) => !isFinished(event));
   const finishedEvents = ownedEvents.filter(isFinished);
   const invitations = myInvitations(events, managesEvent).sort((a, b) => compareEventsByDate(a.event, b.event));

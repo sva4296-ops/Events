@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
+import { showDialog } from '@/components/ActionSheet';
 import { ActivityList } from '@/components/ActivityList';
 import { DashboardHeroSkeleton } from '@/components/DashboardCards';
 import { EmptyState } from '@/components/EmptyState';
@@ -15,14 +16,15 @@ import { TAB_ICONS } from '@/components/guest/TabBarIcon';
 import { Header } from '@/components/Header';
 import { HomeEmptyState } from '@/components/HomeEmptyState';
 import {
-  AddButton,
   BellButton,
+  GradientAddButton,
   homeContent,
   HomeSection,
   HomeShell,
   PastSwitch,
   QuickAction,
   QuickRow,
+  TabHeader,
 } from '@/components/HomeShell';
 import { ListGroup, ListRow } from '@/components/ListGroup';
 import { Profile } from '@/components/Profile';
@@ -107,6 +109,19 @@ export function VenueHome({
     setPickedNight(id);
     setTab('bookings');
   };
+  // Invitation and Booking need a night: without one, offer to create it.
+  const forNextNight = (open: (id: string) => void) => {
+    if (next !== undefined) return open(next.id);
+    if (!hydrated) return;
+    showDialog({
+      title: t('spaces.noNextTitle'),
+      message: t('spaces.noNextMessage'),
+      buttons: [
+        { label: t('common.cancel'), style: 'cancel' },
+        { label: t('spaces.quickNew'), onPress: onCreate },
+      ],
+    });
+  };
   const nightCard = (event: AppEvent, past = false) => (
     <NightCard
       key={event.id}
@@ -146,12 +161,8 @@ export function VenueHome({
 
         <QuickRow>
           <QuickAction icon="plus" label={t('spaces.quickNew')} onPress={onCreate} />
-          {next !== undefined ? (
-            <>
-              <QuickAction icon="send" label={t('spaces.quickInvite')} onPress={() => router.push(`/venue-send/${next.id}`)} />
-              <QuickAction icon="phone" label={t('spaces.quickBooking')} onPress={() => router.push(`/venue-add/${next.id}`)} />
-            </>
-          ) : null}
+          <QuickAction icon="send" label={t('spaces.quickInvite')} onPress={() => forNextNight((id) => router.push(`/venue-send/${id}`))} />
+          <QuickAction icon="phone" label={t('spaces.quickBooking')} onPress={() => forNextNight((id) => router.push(`/venue-add/${id}`))} />
           <QuickAction icon="qr" label={t('spaces.quickQr')} onPress={() => router.push('/venue-qr')} />
         </QuickRow>
 
@@ -217,7 +228,11 @@ export function VenueHome({
   const nights = showPast ? [...finished].reverse() : upcoming;
   const nightsTab = (
     <Screen bottomSafeArea={false} contentStyle={homeContent.tab}>
-      <Header title={t('spaces.tabs.nights')} right={<AddButton label={t('spaces.quickNew')} onPress={onCreate} />} />
+      <TabHeader
+        overline={hydrated ? t('spaces.nightsPlanned', { total: upcoming.length }) : undefined}
+        title={t('spaces.tabs.nights')}
+        right={<GradientAddButton label={t('spaces.quickNew')} onPress={onCreate} />}
+      />
       <PastSwitch past={showPast} onChange={setShowPast} />
       {nights.length > 0 ? nights.map((event) => nightCard(event, showPast)) : null}
       {hydrated && nights.length === 0 ? showPast ? <EmptyState message={t('spaces.nightsPastEmpty')} /> : firstNight : null}

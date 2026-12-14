@@ -7,11 +7,12 @@ import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-nativ
 
 import { showDialog } from '@/components/ActionSheet';
 import { runWithBusy } from '@/components/BusyOverlay';
-import { Button, buttonLabelColor } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
 import { Header } from '@/components/Header';
+import { TabHeader } from '@/components/HomeShell';
 import { Screen } from '@/components/Screen';
 import { Avatar } from '@/components/spontaneous/parts';
+import { LinkCard, Stat, StatRow } from '@/components/venue/parts';
 import { fetchVenueConsentLog, setVenueFollow } from '@/data/venueRepository';
 import { useAgency } from '@/hooks/useAgency';
 import { useTheme } from '@/hooks/useTheme';
@@ -22,14 +23,18 @@ import { formatPhoneDisplay } from '@/utils/countryCodes';
 import { shareConsentWorkbook } from '@/utils/guestExport';
 import { reportSupabaseError } from '@/utils/reportError';
 import { spacing } from '@/utils/theme';
-import { themeRadius } from '@/utils/themeTokens';
+import { themeRadius, typeface } from '@/utils/themeTokens';
+import { newThisWeek } from '@/utils/venueStats';
+
+type Filter = 'all' | 'active' | 'left';
+const FILTERS: readonly Filter[] = ['all', 'active', 'left'];
 
 /**
  * Venue owner: everyone subscribed to the venue (venue_followers), newest
  * first, with where they subscribed and when, plus the consent-proof export.
  * The owner can take someone off the list (RLS "venue owner removes follower";
  * the log trigger records it as an unsubscribe by the venue).
- * Tapping a subscriber shows the consent they gave; "Left" lists who unsubscribed.
+ * Tapping one shows the consent they gave and lets the owner take them off.
  * `tab`: the venue home's Customers tab (no back). Also the /venue-subscribers screen.
  */
 export function VenueSubscribers({ tab = false }: { tab?: boolean }) {
@@ -46,7 +51,7 @@ export function VenueSubscribers({ tab = false }: { tab?: boolean }) {
     staleTime: 60_000,
   });
   const [query, setQuery] = useState('');
-  const [showLeft, setShowLeft] = useState(false);
+  const [filter, setFilter] = useState<Filter>('all');
   const firstEvent = new Map<string, string>();
   const lastConsent = new Map<string, VenueConsentEntry>();
   const lastEntry = new Map<string, VenueConsentEntry>();
@@ -76,21 +81,35 @@ export function VenueSubscribers({ tab = false }: { tab?: boolean }) {
     needle.length === 0 ||
     (person.name ?? '').toLowerCase().includes(needle) ||
     (digits.length > 0 && (person.phone ?? '').includes(digits));
-  const visible = followers.filter(matches);
   const active = new Set(followers.map((follower) => follower.userId));
   const left = [...lastEntry.values()].filter((entry) => entry.action === 'unsubscribe' && !active.has(entry.userId)).reverse();
-  const visibleLeft = left.filter(matches);
+  const people = [
+    ...(filter === 'left' ? [] : followers.map((follower) => ({ id: follower.userId, name: follower.name, phone: follower.phone, at: follower.createdAt, follower }))),
+    ...(filter === 'active' ? [] : left.map((entry) => ({ id: entry.userId, name: entry.name, phone: entry.phone, at: entry.createdAt, follower: null }))),
+  ]
+    .filter(matches)
+    .sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
   const dateOf = (iso: string) => new Date(iso).toLocaleDateString(i18n.language);
 
-  const showProof = (follower: VenueFollower) => {
+  const open = (follower: VenueFollower) => {
     const entry = lastConsent.get(follower.userId);
     const text = entry?.consentText ?? null;
+    const first = firstEvent.get(follower.userId);
     showDialog({
-      title: t('venue.subscribers.proofTitle'),
+      title: follower.name ?? '—',
       message: [
-        `${follower.name ?? '—'} · ${sourceLabel(follower.source)} · ${dateOf(entry?.createdAt ?? follower.createdAt)}`,
+        [follower.phone === null ? null : formatPhoneDisplay(follower.phone), first === undefined ? null : t('venue.subscribers.firstAt', { event: first })]
+          .filter(Boolean)
+          .join('\n'),
+        `${t('venue.subscribers.proofTitle')}: ${sourceLabel(follower.source)} · ${dateOf(entry?.createdAt ?? follower.createdAt)}`,
         text === null ? t('venue.subscribers.proofNoText') : `${t('venue.subscribers.proofText')}: „${text}”`,
-      ].join('\n\n'),
+      ]
+        .filter((line) => line.length > 0)
+        .join('\n\n'),
+      buttons: [
+        { label: t('common.close'), style: 'cancel' },
+        { label: t('venue.subscribers.removeShort'), style: 'destructive', onPress: () => remove(follower) },
+      ],
     });
   };
 
@@ -112,24 +131,37 @@ export function VenueSubscribers({ tab = false }: { tab?: boolean }) {
     );
   };
 
+  const leftCount = logQuery.data === undefined ? '—' : `${left.length}`;
+
   return (
     <Screen bottomSafeArea={!tab} contentStyle={styles.content}>
-      <Header
-        title={t('venue.subscribers.title')}
-        subtitle={loading ? t('rsvp.openingTitle') : t('venue.subscribers.count', { count: followers.length })}
-        showBack={!tab}
+      <TabHeader
+        overline={t('venue.subscribers.overline')}
+        title={t('spaces.tabs.clients')}
+        back={!tab}
+        right={
+          <TouchableOpacity
+            onPress={exportConsent}
+            accessibilityRole="button"
+            accessibilityLabel={t('venue.consent.export')}
+            style={[styles.export, { backgroundColor: tokens.surface, borderColor: tokens.border }]}
+          >
+            <Feather name="download" size={19} color={tokens.textPrimary} />
+          </TouchableOpacity>
+        }
       />
 
-      <Button
-        label={t('spaces.quickQr')}
-        icon={<Feather name="grid" size={18} color={buttonLabelColor('primary', tokens)} />}
+      <StatRow>
+        <Stat value={loading ? '—' : `${followers.length}`} label={t('venue.subscribers.active')} color={tokens.statusConfirmed} />
+        <Stat value={loading ? '—' : `${newThisWeek(followers)}`} label={t('venue.subscribers.newWeek')} color={tokens.statusPending} />
+        <Stat value={leftCount} label={t('venue.subscribers.left')} />
+      </StatRow>
+
+      <LinkCard
+        icon="qr"
+        title={t('venue.subscribers.growTitle')}
+        body={t('venue.subscribers.growBody')}
         onPress={() => router.push('/venue-qr')}
-      />
-      <Button
-        label={t('venue.consent.export')}
-        variant="secondary"
-        icon={<Feather name="file-text" size={18} color={buttonLabelColor('secondary', tokens)} />}
-        onPress={exportConsent}
       />
 
       {followers.length + left.length > 0 ? (
@@ -144,12 +176,12 @@ export function VenueSubscribers({ tab = false }: { tab?: boolean }) {
             style={[styles.search, { borderColor: tokens.border, color: tokens.textPrimary, backgroundColor: tokens.surface }]}
           />
           <View style={styles.filters}>
-            {[false, true].map((isLeft) => {
-              const on = showLeft === isLeft;
+            {FILTERS.map((item) => {
+              const on = filter === item;
               return (
                 <TouchableOpacity
-                  key={String(isLeft)}
-                  onPress={() => setShowLeft(isLeft)}
+                  key={item}
+                  onPress={() => setFilter(item)}
                   accessibilityRole="tab"
                   accessibilityState={{ selected: on }}
                   style={[
@@ -160,7 +192,7 @@ export function VenueSubscribers({ tab = false }: { tab?: boolean }) {
                   ]}
                 >
                   <Text style={[styles.filterText, { color: on ? tokens.onAccent : tokens.textPrimary }]}>
-                    {isLeft ? `${t('venue.subscribers.left')} ${left.length}` : `${t('venue.subscribers.active')} ${followers.length}`}
+                    {t(`venue.subscribers.${item}`)}
                   </Text>
                 </TouchableOpacity>
               );
@@ -169,67 +201,40 @@ export function VenueSubscribers({ tab = false }: { tab?: boolean }) {
         </>
       ) : null}
 
-      {showLeft && left.length === 0 ? <EmptyState message={t('venue.subscribers.noLeft')} /> : null}
-      {needle.length > 0 && (showLeft ? left.length > 0 && visibleLeft.length === 0 : followers.length > 0 && visible.length === 0) ? (
-        <EmptyState message={t('venue.subscribers.noMatch')} />
+      {!loading && people.length === 0 ? (
+        <EmptyState
+          message={t(
+            needle.length > 0 ? 'venue.subscribers.noMatch' : filter === 'left' ? 'venue.subscribers.noLeft' : 'venue.send.noCustomers',
+          )}
+        />
       ) : null}
 
-      {showLeft && visibleLeft.length > 0 ? (
+      {people.length > 0 ? (
         <View style={[styles.card, { backgroundColor: tokens.surface, borderColor: tokens.border }]}>
-          {visibleLeft.map((entry, index) => (
-            <View key={entry.userId} style={[styles.row, index > 0 && { borderTopWidth: 1, borderTopColor: tokens.border }]}>
-              <Avatar name={entry.name ?? '?'} index={index} size={36} />
+          {people.map(({ id, name, at, follower }, index) => (
+            <TouchableOpacity
+              key={id}
+              onPress={follower === null ? undefined : () => open(follower)}
+              disabled={follower === null}
+              activeOpacity={0.7}
+              accessibilityRole={follower === null ? undefined : 'button'}
+              style={[styles.row, index > 0 && { borderTopWidth: 1, borderTopColor: tokens.border }]}
+            >
+              <Avatar name={name ?? '?'} index={index} size={40} />
               <View style={styles.rowText}>
                 <Text style={[styles.rowName, { color: tokens.textPrimary }]} numberOfLines={1}>
-                  {entry.name ?? '—'}
+                  {name ?? '—'}
                 </Text>
-                <Text style={[styles.rowSub, { color: tokens.textSecondary }]}>
-                  {t('venue.subscribers.leftOn', { date: dateOf(entry.createdAt) })}
+                <Text style={[styles.rowSub, { color: tokens.textSecondary }]} numberOfLines={1}>
+                  {follower === null ? t('venue.subscribers.leftOn', { date: dateOf(at) }) : `${sourceLabel(follower.source)} · ${dateOf(at)}`}
                 </Text>
               </View>
-            </View>
-          ))}
-        </View>
-      ) : null}
-
-      {!showLeft && !loading && followers.length === 0 ? <EmptyState message={t('venue.send.noCustomers')} /> : null}
-
-      {!showLeft && visible.length > 0 ? (
-        <View style={[styles.card, { backgroundColor: tokens.surface, borderColor: tokens.border }]}>
-          {visible.map((follower, index) => (
-            <View key={follower.userId} style={[styles.row, index > 0 && { borderTopWidth: 1, borderTopColor: tokens.border }]}>
-              <Avatar name={follower.name ?? '?'} index={index} size={36} />
-              <TouchableOpacity
-                style={styles.rowText}
-                onPress={() => showProof(follower)}
-                accessibilityRole="button"
-                accessibilityLabel={t('venue.subscribers.proofA11y', { name: follower.name ?? '' })}
-              >
-                <Text style={[styles.rowName, { color: tokens.textPrimary }]} numberOfLines={1}>
-                  {follower.name ?? '—'}
+              <View style={[styles.pill, { backgroundColor: follower === null ? tokens.surface2 : tokens.statusConfirmedSoft }]}>
+                <Text style={[styles.pillText, { color: follower === null ? tokens.textSecondary : tokens.statusConfirmed }]}>
+                  {t(follower === null ? 'venue.subscribers.pillLeft' : 'venue.subscribers.pillActive')}
                 </Text>
-                {follower.phone !== null ? (
-                  <Text style={[styles.rowSub, { color: tokens.textSecondary }]}>{formatPhoneDisplay(follower.phone)}</Text>
-                ) : null}
-                <Text style={[styles.rowSub, { color: tokens.textSecondary }]}>
-                  {sourceLabel(follower.source)} · {dateOf(follower.createdAt)}
-                </Text>
-                {firstEvent.has(follower.userId) ? (
-                  <Text style={[styles.rowSub, { color: tokens.textSecondary }]}>
-                    {t('venue.subscribers.firstAt', { event: firstEvent.get(follower.userId) })}
-                  </Text>
-                ) : null}
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={() => remove(follower)}
-                accessibilityRole="button"
-                accessibilityLabel={t('venue.subscribers.removeA11y', { name: follower.name ?? '' })}
-                hitSlop={8}
-                style={[styles.remove, { backgroundColor: tokens.surface2 }]}
-              >
-                <Feather name="user-x" size={17} color={tokens.destructive} />
-              </TouchableOpacity>
-            </View>
+              </View>
+            </TouchableOpacity>
           ))}
         </View>
       ) : null}
@@ -239,7 +244,17 @@ export function VenueSubscribers({ tab = false }: { tab?: boolean }) {
 
 const styles = StyleSheet.create({
   content: {
-    gap: spacing.lg,
+    paddingTop: spacing.sm,
+    paddingHorizontal: 20,
+    gap: 14,
+  },
+  export: {
+    width: 44,
+    height: 44,
+    borderRadius: themeRadius.pill,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   search: {
     height: 46,
@@ -286,11 +301,13 @@ const styles = StyleSheet.create({
   rowSub: {
     fontSize: 12.5,
   },
-  remove: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
+  pill: {
+    borderRadius: themeRadius.pill,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  pillText: {
+    fontFamily: typeface.bodySemiBold,
+    fontSize: 12,
   },
 });

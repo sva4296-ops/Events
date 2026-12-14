@@ -1,14 +1,17 @@
 import Feather from '@expo/vector-icons/Feather';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router, useFocusEffect } from 'expo-router';
 import { Fragment, useCallback, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BackHandler, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { BackButton } from '@/components/BackButton';
 import { LineIcon } from '@/components/EventTypeIcon';
 import { TAB_ICONS, type TabIconId } from '@/components/guest/TabBarIcon';
 import { useTheme } from '@/hooks/useTheme';
+import { bannerGradient } from '@/utils/color';
 import { floatingTabBar, tabBarBottomInset } from '@/utils/guestTheme';
 import { haptics } from '@/utils/haptics';
 import { SPACE_STYLE } from '@/utils/spaces';
@@ -218,8 +221,35 @@ export function PastSwitch({ past, onChange }: { past: boolean; onChange: (past:
   );
 }
 
-/** Round "+", in a tab's header or the bar. */
-export function AddButton({ label, onPress }: { label: string; onPress: () => void }) {
+/** A tab's title with a small line above it and one control on the same row. */
+export function TabHeader({ overline, title, back = false, right }: { overline?: string; title: string; back?: boolean; right?: ReactNode }) {
+  const { tokens } = useTheme();
+  return (
+    <View style={styles.tabHeader}>
+      {back ? <BackButton /> : null}
+      <View style={styles.flex}>
+        {overline !== undefined ? <Text style={[styles.tabOverline, { color: tokens.textSecondary }]}>{overline}</Text> : null}
+        <Text style={[styles.tabTitle, { color: tokens.textPrimary, fontFamily: tokens.displayFont }]}>{title}</Text>
+      </View>
+      {right}
+    </View>
+  );
+}
+
+/** Round "+" in the space's color, for TabHeader. */
+export function GradientAddButton({ label, onPress }: { label: string; onPress: () => void }) {
+  const { tokens } = useTheme();
+  return (
+    <TouchableOpacity onPress={onPress} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel={label}>
+      <LinearGradient colors={bannerGradient(tokens, 'business')} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.add}>
+        <Feather name="plus" size={21} color="#FFFFFF" />
+      </LinearGradient>
+    </TouchableOpacity>
+  );
+}
+
+/** The bar's round "+". */
+function AddButton({ label, onPress }: { label: string; onPress: () => void }) {
   const { tokens } = useTheme();
   return (
     <TouchableOpacity
@@ -343,6 +373,21 @@ const styles = StyleSheet.create({
     borderRadius: themeRadius.pill,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  tabHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    minHeight: 56,
+    paddingTop: spacing.sm,
+  },
+  tabOverline: {
+    fontFamily: typeface.bodyMedium,
+    fontSize: 14,
+  },
+  tabTitle: {
+    fontSize: 28,
+    lineHeight: 36,
   },
   segment: {
     flexDirection: 'row',

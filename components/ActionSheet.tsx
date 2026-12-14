@@ -198,9 +198,12 @@ export function ActionSheetHost() {
               })}
             </ScrollView>
 
-            <TouchableOpacity style={styles.cancel} onPress={() => close()} activeOpacity={0.6} accessibilityRole="button">
-              <Text style={[styles.cancelLabel, { color: tokens.textSecondary }]}>{t('common.cancel')}</Text>
-            </TouchableOpacity>
+            {/* A picker already marks the current choice: tapping it, or outside, changes nothing. */}
+            {current.sheet.actions.some((action) => action.selected === true) ? null : (
+              <TouchableOpacity style={styles.cancel} onPress={() => close()} activeOpacity={0.6} accessibilityRole="button">
+                <Text style={[styles.cancelLabel, { color: tokens.textSecondary }]}>{t('common.cancel')}</Text>
+              </TouchableOpacity>
+            )}
           </View>
         </View>
       ) : null}

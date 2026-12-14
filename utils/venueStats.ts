@@ -19,6 +19,15 @@ export function isDoorOpen(days: number | null, finished: boolean): boolean {
   return days !== null && days <= 0 && (days >= -1 || !finished);
 }
 
+/**
+ * Whether a night moves to Past. `days` = daysUntilEvent of its last day. Unlike
+ * isEventFinished, a night with no end date is over too, at 6 the next morning;
+ * its page stays open until the organizer closes it.
+ */
+export function isNightOver(days: number | null, closed: boolean, hour = new Date().getHours()): boolean {
+  return closed || (days !== null && (days < -1 || (days === -1 && hour >= 6)));
+}
+
 const WEEK = 7 * 86_400_000;
 
 /** People in the given bookings. */

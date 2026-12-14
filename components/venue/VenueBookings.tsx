@@ -5,11 +5,12 @@ import { useTranslation } from 'react-i18next';
 import { Linking, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
 import { showActionSheet, type SheetAction } from '@/components/ActionSheet';
-import { Button, buttonLabelColor } from '@/components/Button';
 import { GuestScreen } from '@/components/guest/GuestScreen';
 import { Header } from '@/components/Header';
+import { GradientAddButton, TabHeader } from '@/components/HomeShell';
 import { Screen } from '@/components/Screen';
-import { Bar } from '@/components/spontaneous/parts';
+import { Avatar, Bar } from '@/components/spontaneous/parts';
+import { LinkCard, Stat, StatRow } from '@/components/venue/parts';
 import { useEvents } from '@/hooks/useEvents';
 import { useTheme } from '@/hooks/useTheme';
 import { useVenue } from '@/hooks/useVenue';
@@ -21,7 +22,7 @@ import { daysUntilEvent, isEventFinished } from '@/utils/format';
 import { haptics } from '@/utils/haptics';
 import { spacing } from '@/utils/theme';
 import { themeRadius } from '@/utils/themeTokens';
-import { bookingsOf, isDoorOpen } from '@/utils/venueStats';
+import { bookingsOf, isDoorOpen, isNightOver } from '@/utils/venueStats';
 
 /**
  * Venue owner: occupancy per zone and every booking, with check-in at the
@@ -63,7 +64,7 @@ export function VenueBookings({
   const doorOpen = isDoorOpen(daysUntilEvent(event.date), finished);
   const editable = !finished || doorOpen;
   const nights = events
-    .filter((e) => e.type === 'venue' && isOwner(e) && (e.id === event.id || !isEventFinished(e)))
+    .filter((e) => e.type === 'venue' && isOwner(e) && (e.id === event.id || !isNightOver(daysUntilEvent(e.endDate ?? e.date), e.closedAt !== null)))
     .sort(compareEventsByDate);
   const people = bookings.reduce((sum, guest) => sum + (guest.partySize ?? 0), 0);
   const capacity = zones.reduce((sum, zone) => sum + zone.capacity, 0);
@@ -78,6 +79,9 @@ export function VenueBookings({
     )
     .sort((a, b) => (a.bookingTime ?? '').localeCompare(b.bookingTime ?? '') || a.name.localeCompare(b.name));
 
+  const longDay = parseIsoDate(event.date)?.toLocaleDateString(i18n.language, { weekday: 'long', day: 'numeric', month: 'long' });
+  const askCancel = (guest: Guest) =>
+    confirmCancelBooking(guest.name, guest.userId !== null, () => cancelAsVenue(guest.id));
   const openMenu = (guest: Guest) => {
     const phone = guest.phone;
     const actions: SheetAction[] = [];
@@ -92,7 +96,7 @@ export function VenueBookings({
       label: t('venue.cancelBooking.action'),
       tone: 'delete',
       icon: 'x',
-      onPress: () => confirmCancelBooking(guest.name, guest.userId !== null, () => cancelAsVenue(guest.id)),
+      onPress: () => askCancel(guest),
     });
     showActionSheet({ title: guest.name, actions });
   };
@@ -101,23 +105,14 @@ export function VenueBookings({
 
   const body = (
     <>
-      {embedded ? null : (
-        <Header
-          title={t('venue.bookings.title')}
-          subtitle={event.name}
-          showBack={onPickNight === undefined}
-          right={
-            <TouchableOpacity
-              style={[styles.headerButton, { backgroundColor: tokens.surface, borderColor: tokens.border }]}
-              onPress={() => router.push(`/venue-setup/${event.id}`)}
-              accessibilityRole="button"
-              accessibilityLabel={t('venue.bookings.editSetup')}
-            >
-              <Feather name="sliders" size={19} color={tokens.textPrimary} />
-            </TouchableOpacity>
-          }
-        />
-      )}
+      <TabHeader
+        overline={[daysUntilEvent(event.date) === 0 ? t('venue.bookings.today') : null, longDay].filter(Boolean).join(' · ')}
+        title={t('venue.bookings.title')}
+        back={!embedded && onPickNight === undefined}
+        right={
+          editable ? <GradientAddButton label={t('venue.add.phoneTitle')} onPress={() => router.push(`/venue-add/${event.id}`)} /> : undefined
+        }
+      />
 
       {!embedded && nights.length > 1 ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.nights}>
@@ -136,7 +131,7 @@ export function VenueBookings({
                 ]}
               >
                 <Text style={[styles.nightText, { color: on ? tokens.onAccent : tokens.textPrimary }]} numberOfLines={1}>
-                  {day === undefined ? night.name : `${day} · ${night.name}`}
+                  {day === undefined ? night.name : `${night.name} · ${day}`}
                 </Text>
               </TouchableOpacity>
             );
@@ -144,34 +139,121 @@ export function VenueBookings({
         </ScrollView>
       ) : null}
 
-      <View style={styles.stats}>
+      <StatRow>
         <Stat value={String(bookings.length)} label={t('venue.bookings.statBookings')} />
-        <Stat value={capacity > 0 ? `${people}/${capacity}` : String(people)} label={t('venue.bookings.statPeople')} />
-        <Stat value={String(inside)} label={t('venue.bookings.statInside')} />
-      </View>
+        <Stat value={String(people)} label={t('venue.bookings.statPeople')} />
+        {doorOpen || finished ? (
+          <Stat value={String(inside)} label={t('venue.bookings.statInside')} color={tokens.statusConfirmed} />
+        ) : (
+          <Stat value={capacity > 0 ? String(Math.max(0, capacity - people)) : '—'} label={t('venue.bookings.statFree')} />
+        )}
+      </StatRow>
 
-      {editable ? (
-        <View style={styles.stats}>
-          <Button
-            label={t('venue.add.phoneShort')}
-            variant="secondary"
-            icon={<Feather name="plus" size={18} color={buttonLabelColor('secondary', tokens)} />}
-            onPress={() => router.push(`/venue-add/${event.id}`)}
-            style={styles.flex}
-          />
-          {doorOpen ? (
-            <Button
-              label={t('venue.add.walkInShort')}
-              icon={<Feather name="user-plus" size={18} color={buttonLabelColor('primary', tokens)} />}
-              onPress={() => router.push(`/venue-add/${event.id}?walkIn=1`)}
-              style={styles.flex}
-            />
-          ) : null}
-        </View>
+      {doorOpen ? (
+        <LinkCard
+          icon="user-plus"
+          title={t('venue.add.walkInTitle')}
+          body={t('venue.bookings.walkInBody')}
+          onPress={() => router.push(`/venue-add/${event.id}?walkIn=1`)}
+        />
+      ) : null}
+
+      {bookings.length > 5 ? (
+        <TextInput
+          value={query}
+          onChangeText={setQuery}
+          placeholder={t('venue.bookings.search')}
+          placeholderTextColor={tokens.textMuted}
+          accessibilityLabel={t('venue.bookings.search')}
+          autoCorrect={false}
+          style={[styles.search, { borderColor: tokens.border, color: tokens.textPrimary, backgroundColor: tokens.surface }]}
+        />
+      ) : null}
+
+      <View style={[card, styles.list]}>
+        {visible.length === 0 ? (
+          <Text style={[styles.empty, { color: tokens.textSecondary }]}>
+            {bookings.length === 0 ? t('venue.bookings.empty') : t('venue.bookings.noMatch')}
+          </Text>
+        ) : null}
+        {visible.map((guest, index) => {
+          const inNow = guest.checkedInAt !== null;
+          const canChange = editable && !inNow;
+          return (
+            <View key={guest.id} style={[styles.row, index > 0 && { borderTopWidth: 1, borderTopColor: tokens.border }]}>
+              {/* Call or cancel; the button on the right is only the night's main action. */}
+              <TouchableOpacity
+                onPress={() => openMenu(guest)}
+                disabled={!canChange}
+                activeOpacity={0.7}
+                accessibilityRole={canChange ? 'button' : undefined}
+                accessibilityHint={canChange ? t('venue.cancelBooking.options', { name: guest.name }) : undefined}
+                style={styles.person}
+              >
+                <Avatar name={guest.name} index={index} size={40} />
+                <View style={styles.rowText}>
+                  <Text style={[styles.rowName, { color: tokens.textPrimary }]} numberOfLines={1}>
+                    {guest.name}
+                  </Text>
+                  <Text style={[styles.rowSub, { color: tokens.textSecondary }]} numberOfLines={2}>
+                    {[
+                      t('venue.book.people', { count: guest.partySize ?? 0 }),
+                      guest.zoneId !== null ? zoneName.get(guest.zoneId) : null,
+                      guest.bookingTime,
+                      guest.bookingCode,
+                    ]
+                      .filter((part): part is string => part !== null && part !== undefined && part.length > 0)
+                      .join(' · ')}
+                  </Text>
+                </View>
+              </TouchableOpacity>
+              {doorOpen || inNow ? (
+                <TouchableOpacity
+                  disabled={!doorOpen}
+                  onPress={() => {
+                    haptics.tap();
+                    setCheckedIn({ guestId: guest.id, checkedIn: !inNow });
+                  }}
+                  hitSlop={6}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: inNow }}
+                  accessibilityLabel={`${t(inNow ? 'venue.bookings.inside' : 'venue.bookings.checkIn')}, ${guest.name}`}
+                  style={[styles.action, { backgroundColor: inNow ? tokens.statusConfirmedSoft : tokens.accentFill }]}
+                >
+                  {inNow ? <Feather name="check" size={14} color={tokens.statusConfirmed} /> : null}
+                  <Text style={[styles.actionText, { color: inNow ? tokens.statusConfirmed : tokens.onAccent }]}>
+                    {t(inNow ? 'venue.bookings.inside' : 'venue.bookings.checkIn')}
+                  </Text>
+                </TouchableOpacity>
+              ) : canChange ? (
+                <TouchableOpacity
+                  onPress={() => askCancel(guest)}
+                  hitSlop={6}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${t('venue.cancelBooking.action')}, ${guest.name}`}
+                  style={[styles.action, { backgroundColor: tokens.surface2 }]}
+                >
+                  <Text style={[styles.actionText, { color: tokens.textPrimary }]}>{t('venue.bookings.cancelShort')}</Text>
+                </TouchableOpacity>
+              ) : null}
+            </View>
+          );
+        })}
+      </View>
+      {!finished && !doorOpen ? (
+        <Text style={[styles.note, { color: tokens.textSecondary }]}>{t('venue.bookings.doorLater')}</Text>
       ) : null}
 
       <View style={card}>
-        <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>{t('venue.bookings.byZone')}</Text>
+        <View style={styles.zoneHead}>
+          <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>{t('venue.bookings.byZone')}</Text>
+          {/* On the event page the bar above already has it. */}
+          {embedded ? null : (
+            <TouchableOpacity onPress={() => router.push(`/venue-setup/${event.id}`)} hitSlop={12} accessibilityRole="button" accessibilityLabel={t('venue.bookings.editSetup')}>
+              <Text style={[styles.edit, { color: tokens.accentText }]}>{t('common.edit')}</Text>
+            </TouchableOpacity>
+          )}
+        </View>
         {zones.map((zone) => (
           <View key={zone.id} style={styles.zone}>
             <View style={styles.zoneHead}>
@@ -186,87 +268,13 @@ export function VenueBookings({
       </View>
 
       {finished ? null : (
-        <Button
-          label={t('venue.bookings.send')}
-          variant="whatsapp"
-          icon={<Feather name="message-circle" size={18} color={buttonLabelColor('whatsapp', tokens)} />}
+        <LinkCard
+          icon="send"
+          title={t('venue.bookings.send')}
+          body={t('venue.bookings.sendBody')}
           onPress={() => router.push(`/venue-send/${event.id}`)}
         />
       )}
-
-      <View style={card}>
-        <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>{t('venue.bookings.list')}</Text>
-        {!finished && !doorOpen && bookings.length > 0 ? (
-          <Text style={[styles.rowSub, { color: tokens.textSecondary }]}>{t('venue.bookings.doorLater')}</Text>
-        ) : null}
-        <TextInput
-          value={query}
-          onChangeText={setQuery}
-          placeholder={t('venue.bookings.search')}
-          placeholderTextColor={tokens.textMuted}
-          autoCapitalize="characters"
-          style={[styles.search, { borderColor: tokens.border, color: tokens.textPrimary, backgroundColor: tokens.surface2 }]}
-        />
-        {visible.length === 0 ? (
-          <Text style={[styles.empty, { color: tokens.textSecondary }]}>
-            {bookings.length === 0 ? t('venue.bookings.empty') : t('venue.bookings.noMatch')}
-          </Text>
-        ) : null}
-        {visible.map((guest, index) => {
-          const inNow = guest.checkedInAt !== null;
-          return (
-            <View key={guest.id} style={[styles.row, index > 0 && { borderTopWidth: 1, borderTopColor: tokens.border }]}>
-              <View style={styles.rowText}>
-                <Text style={[styles.rowName, { color: tokens.textPrimary }]} numberOfLines={1}>
-                  {guest.name}
-                </Text>
-                <Text style={[styles.rowSub, { color: tokens.textSecondary }]} numberOfLines={1}>
-                  {[
-                    t('venue.book.people', { count: guest.partySize ?? 0 }),
-                    guest.zoneId !== null ? zoneName.get(guest.zoneId) : null,
-                    guest.bookingTime,
-                    guest.bookingCode,
-                  ]
-                    .filter((part): part is string => part !== null && part !== undefined && part.length > 0)
-                    .join(' · ')}
-                </Text>
-              </View>
-              {doorOpen || inNow ? (
-                <TouchableOpacity
-                  disabled={!doorOpen}
-                  onPress={() => {
-                    haptics.tap();
-                    setCheckedIn({ guestId: guest.id, checkedIn: !inNow });
-                  }}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: inNow }}
-                  style={[
-                    styles.checkin,
-                    inNow
-                      ? { backgroundColor: tokens.statusConfirmedSoft, borderColor: tokens.statusConfirmedSoft }
-                      : { borderColor: tokens.accentPrimary },
-                  ]}
-                >
-                  <Feather name={inNow ? 'check' : 'log-in'} size={14} color={inNow ? tokens.statusConfirmed : tokens.accentText} />
-                  <Text style={[styles.checkinText, { color: inNow ? tokens.statusConfirmed : tokens.accentText }]}>
-                    {inNow ? t('venue.bookings.inside') : t('venue.bookings.checkIn')}
-                  </Text>
-                </TouchableOpacity>
-              ) : null}
-              {editable && !inNow ? (
-                <TouchableOpacity
-                  onPress={() => openMenu(guest)}
-                  hitSlop={10}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('venue.cancelBooking.options', { name: guest.name })}
-                >
-                  <Feather name="more-vertical" size={19} color={tokens.textSecondary} />
-                </TouchableOpacity>
-              ) : null}
-            </View>
-          );
-        })}
-      </View>
     </>
   );
 
@@ -275,38 +283,47 @@ export function VenueBookings({
       {body}
     </GuestScreen>
   ) : (
-    <Screen coverTheme={event.coverTheme} bottomSafeArea={onPickNight === undefined} contentStyle={styles.content}>
+    <Screen coverTheme={onPickNight === undefined ? event.coverTheme : null} bottomSafeArea={onPickNight === undefined} contentStyle={styles.content}>
       {body}
     </Screen>
   );
 }
 
-function Stat({ value, label }: { value: string; label: string }) {
-  const { tokens } = useTheme();
-  return (
-    <View style={[styles.stat, { backgroundColor: tokens.accentTint }]}>
-      <Text style={[styles.statValue, { color: tokens.accentText }]}>{value}</Text>
-      <Text style={[styles.statLabel, { color: tokens.accentText }]} numberOfLines={1}>
-        {label}
-      </Text>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   content: {
-    gap: spacing.lg,
+    paddingTop: spacing.sm,
+    paddingHorizontal: 20,
+    gap: 14,
   },
-  headerButton: {
-    width: 44,
-    height: 44,
-    borderRadius: themeRadius.pill,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+  list: {
+    gap: 0,
+    paddingVertical: 8,
   },
-  flex: {
+  person: {
     flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  action: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    height: 36,
+    paddingHorizontal: 14,
+    borderRadius: themeRadius.pill,
+  },
+  actionText: {
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  note: {
+    fontSize: 13,
+    lineHeight: 18,
+  },
+  edit: {
+    fontSize: 14,
+    fontWeight: '600',
   },
   nights: {
     gap: 8,
@@ -321,26 +338,6 @@ const styles = StyleSheet.create({
   },
   nightText: {
     fontSize: 13.5,
-    fontWeight: '600',
-  },
-  stats: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  stat: {
-    flex: 1,
-    borderRadius: 18,
-    paddingVertical: 14,
-    alignItems: 'center',
-    gap: 2,
-  },
-  statValue: {
-    fontSize: 20,
-    fontWeight: '800',
-    fontVariant: ['tabular-nums'],
-  },
-  statLabel: {
-    fontSize: 12,
     fontWeight: '600',
   },
   card: {
@@ -376,6 +373,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
   empty: {
+    paddingVertical: 10,
     fontSize: 14,
     lineHeight: 20,
   },
@@ -395,18 +393,5 @@ const styles = StyleSheet.create({
   },
   rowSub: {
     fontSize: 12.5,
-  },
-  checkin: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    height: 32,
-    paddingHorizontal: 12,
-    borderRadius: themeRadius.pill,
-    borderWidth: 1.5,
-  },
-  checkinText: {
-    fontSize: 12.5,
-    fontWeight: '700',
   },
 });

@@ -194,16 +194,20 @@ export function DashboardRow({
   menuActions = [],
   showDivider,
   role = null,
+  showProgress = false,
 }: {
   event: AppEvent;
   onPress: () => void;
   menuActions?: readonly EventMenuAction[];
   showDivider: boolean;
   role?: EventRole | null;
+  /** Planner space: a bar with how many guests confirmed. */
+  showProgress?: boolean;
 }) {
   const { t } = useTranslation();
   const { tokens } = useTheme();
   const days = daysUntilEvent(event.date);
+  const confirmed = countRsvps(event.guests).confirmed;
   return (
     <TouchableOpacity
       onPress={onPress}
@@ -235,6 +239,21 @@ export function DashboardRow({
         <Text style={[styles.meta, { color: tokens.textSecondary }]} numberOfLines={1}>
           {eventTypeLabel(event, t)} · {eventShortSubtitle(event)}
         </Text>
+        {showProgress && event.guests.length > 0 ? (
+          <>
+            <View style={[styles.progressTrack, { backgroundColor: tokens.border }]}>
+              <View
+                style={[
+                  styles.progressFill,
+                  { backgroundColor: tokens.accentFill, width: `${(confirmed / event.guests.length) * 100}%` },
+                ]}
+              />
+            </View>
+            <Text style={[styles.meta, { color: tokens.textSecondary }]}>
+              {confirmed} / {event.guests.length} {t('home.confirmedCount')}
+            </Text>
+          </>
+        ) : null}
       </View>
       <DaysBadge days={days} size="small" />
     </TouchableOpacity>
@@ -390,6 +409,15 @@ const styles = StyleSheet.create({
   rowText: {
     flex: 1,
     gap: 2,
+  },
+  progressTrack: {
+    height: 4,
+    borderRadius: 2,
+    marginTop: 6,
+    overflow: 'hidden',
+  },
+  progressFill: {
+    height: 4,
   },
   roleBadge: {
     alignItems: 'center',

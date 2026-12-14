@@ -111,8 +111,6 @@
     }
   },
   "agencySignup": {
-    "headline": "Adaugă un cont de firmă",
-    "subtitle": "Câteva date de firmă, ca să poți gestiona evenimente pentru clienți sub compania ta.",
     "companyNameLabel": "Denumire firmă",
     "companyNamePlaceholder": "Lumière Events SRL",
     "cuiLabel": "CUI",
@@ -128,7 +126,11 @@
       "companyNameRequired": "Introdu denumirea firmei.",
       "cuiInvalid": "Introdu un CUI valid (ex: RO12345678)."
     },
-    "editSubtitle": "Numele firmei apare la serile noi. Serile deja create își păstrează numele de acum."
+    "editSubtitle": "Numele firmei apare la serile noi. Serile deja create își păstrează numele de acum.",
+    "venueHeadline": "Spune-ne despre local",
+    "venueSubtitle": "Datele firmei, o singură dată. Numele apare pe serile tale.",
+    "plannerHeadline": "Spune-ne despre agenție",
+    "plannerSubtitle": "Datele firmei, o singură dată. Evenimentele clienților stau separat de ale tale."
   },
   "phoneAuth": {
     "phoneLabel": "Număr de telefon",
@@ -460,8 +462,6 @@
     "groupAccount": "Cont",
     "groupEvents": "Evenimente și planuri",
     "groupHelp": "Ajutor",
-    "agencyAccount": "Cont de agenție",
-    "agencyBadge": "Agenție",
     "terms": "Termeni și confidențialitate",
     "version": "Versiunea {{version}}",
     "deleteAccount": "Șterge contul",
@@ -1783,10 +1783,7 @@
       "setupTitle": "Locuri și rezervări",
       "setupSubtitle": "Zonele în care se poate rezerva, orele de sosire și intrarea.",
       "namePlaceholder": "Seară de karaoke",
-      "messagePlaceholder": "Cea mai mare seară de karaoke din Centrul Vechi: 2 scene, 4.000 de melodii și DJ între ele. Rezervă-ți masa din timp! 🎤",
-      "businessTitle": "Ai nevoie de un cont de firmă",
-      "businessBody": "Serile la local le creează barurile și restaurantele. Adaugă datele firmei (nume și CUI), apoi continui de aici.",
-      "businessCta": "Creează cont de firmă"
+      "messagePlaceholder": "Cea mai mare seară de karaoke din Centrul Vechi: 2 scene, 4.000 de melodii și DJ între ele. Rezervă-ți masa din timp! 🎤"
     },
     "setup": {
       "zonesTitle": "Zone",
@@ -2099,5 +2096,30 @@
     "closeHint": "Invitații vor vedea doar Acasă și Albumul.",
     "closeTitle": "Închei evenimentul?",
     "closeBody": "„{{name}}” devine arhivă: rămân doar Acasă și Albumul, iar chatul se șterge mâine."
+  },
+  "spaces": {
+    "nextNight": "Seara următoare: {{day}}",
+    "title": "Spațiile tale",
+    "personal": "Personal",
+    "switchA11y": "Spațiul {{name}}. Schimbă spațiul",
+    "personalHint": "nuntă, botez, aniversare, ieșiri",
+    "venueLabel": "Am un local",
+    "plannerLabel": "Organizez pentru clienți",
+    "chooseTitle": "Pentru ce folosești PovesteaNoastra?",
+    "chooseSubtitle": "Alege cu ce începi.",
+    "chooseFoot": "Un singur cont. Poți adăuga firma și mai târziu.",
+    "bookedNext": "locuri rezervate la următoarea seară",
+    "subscribers": "clienți abonați",
+    "inviteSubscribers": "Trimite invitația abonaților",
+    "activeEvents": "evenimente active",
+    "managedGuests": "invitați gestionați",
+    "venueEmptyHeadline": "Pregătește prima seară",
+    "venueEmptyMessage": "Creează o seară, iar clienții își rezervă locul din telefon.",
+    "plannerEmptyHeadline": "Adaugă primul eveniment",
+    "plannerEmptyMessage": "Creează evenimentul unui client și urmărește confirmările de aici.",
+    "kind": "Tipul firmei",
+    "business": "Business",
+    "addBusiness": "Adaugă un cont business",
+    "businessHint": "local, restaurant, agenție de evenimente"
   }
 }

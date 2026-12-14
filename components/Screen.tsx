@@ -24,6 +24,8 @@ interface ScreenProps {
   /** False = content scrolls all the way under the home indicator / nav bar
    * (no bottom safe-area edge); the screen adds that inset to its own padding. */
   bottomSafeArea?: boolean;
+  /** False = something above this screen already clears the status bar. */
+  topSafeArea?: boolean;
 }
 
 export function Screen({
@@ -35,6 +37,7 @@ export function Screen({
   transparent = false,
   coverTheme = null,
   bottomSafeArea = true,
+  topSafeArea = true,
 }: ScreenProps) {
   const { tokens } = useTheme();
   const Wrapper = transparent ? TransparentWrapper : LinearGradient;
@@ -46,7 +49,7 @@ export function Screen({
       <EventAccentProvider coverTheme={coverTheme}>
         <SafeAreaView
           style={styles.fill}
-          edges={bottomSafeArea ? ["top", "bottom"] : ["top"]}
+          edges={{ top: topSafeArea ? "additive" : "off", bottom: bottomSafeArea ? "additive" : "off" }}
         >
           {scroll ? (
             <ScrollView

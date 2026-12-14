@@ -108,8 +108,6 @@
     }
   },
   "agencySignup": {
-    "headline": "Add a business account",
-    "subtitle": "A few business details, so you can manage events for clients under your company.",
     "companyNameLabel": "Company name",
     "companyNamePlaceholder": "Lumière Events SRL",
     "cuiLabel": "CUI",
@@ -125,7 +123,11 @@
       "companyNameRequired": "Enter your company name.",
       "cuiInvalid": "Enter a valid CUI (e.g. RO12345678)."
     },
-    "editSubtitle": "The company name shows on new nights. Nights already created keep their current name."
+    "editSubtitle": "The company name shows on new nights. Nights already created keep their current name.",
+    "venueHeadline": "Tell us about your venue",
+    "venueSubtitle": "Your company details, just once. The name shows on your nights.",
+    "plannerHeadline": "Tell us about your agency",
+    "plannerSubtitle": "Your company details, just once. Client events stay separate from your own."
   },
   "phoneAuth": {
     "phoneLabel": "Phone number",
@@ -434,8 +436,6 @@
     "groupAccount": "Account",
     "groupEvents": "Events and plans",
     "groupHelp": "Help",
-    "agencyAccount": "Agency account",
-    "agencyBadge": "Agency",
     "terms": "Terms and privacy",
     "version": "Version {{version}}",
     "deleteAccount": "Delete account",
@@ -1739,10 +1739,7 @@
       "setupTitle": "Spots & bookings",
       "setupSubtitle": "Areas people can book, arrival times and entry.",
       "namePlaceholder": "Karaoke Night",
-      "messagePlaceholder": "The biggest karaoke night in the Old Town: 2 stages, 4,000 songs and a DJ in between. Book your table early! 🎤",
-      "businessTitle": "You need a business account",
-      "businessBody": "Venue nights are created by bars and restaurants. Add your company details (name and tax ID), then carry on from here.",
-      "businessCta": "Create business account"
+      "messagePlaceholder": "The biggest karaoke night in the Old Town: 2 stages, 4,000 songs and a DJ in between. Book your table early! 🎤"
     },
     "setup": {
       "zonesTitle": "Areas",
@@ -2047,5 +2044,30 @@
     "closeHint": "Guests will only see Home and the Album.",
     "closeTitle": "Close this event?",
     "closeBody": "“{{name}}” becomes an archive: only Home and the Album stay, and the chat is cleared tomorrow."
+  },
+  "spaces": {
+    "nextNight": "Next night: {{day}}",
+    "title": "Your spaces",
+    "personal": "Personal",
+    "switchA11y": "{{name}} space. Switch space",
+    "personalHint": "wedding, baptism, birthday, nights out",
+    "venueLabel": "I have a venue",
+    "plannerLabel": "I organize for clients",
+    "chooseTitle": "What will you use PovesteaNoastra for?",
+    "chooseSubtitle": "Pick what to start with.",
+    "chooseFoot": "One account. You can add your business later too.",
+    "bookedNext": "spots booked for the next night",
+    "subscribers": "subscribers",
+    "inviteSubscribers": "Invite your subscribers",
+    "activeEvents": "active events",
+    "managedGuests": "guests managed",
+    "venueEmptyHeadline": "Set up your first night",
+    "venueEmptyMessage": "Create a night and customers book their spot from their phone.",
+    "plannerEmptyHeadline": "Add your first event",
+    "plannerEmptyMessage": "Create a client's event and follow the replies from here.",
+    "kind": "Business type",
+    "business": "Business",
+    "addBusiness": "Add a business account",
+    "businessHint": "venue, restaurant, event agency"
   }
 }

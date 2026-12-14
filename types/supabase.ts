@@ -287,6 +287,8 @@ export interface VendorRow {
 export interface AgencyRow {
   id: string;
   owner_user_id: string;
+  /** Added by 20261214000001_agency_kind.sql. */
+  kind: 'venue' | 'planner';
   company_name: string;
   cui: string;
   registration_number: string | null;

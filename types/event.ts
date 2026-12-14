@@ -197,8 +197,12 @@ export interface RsvpCounts {
   total: number;
 }
 
+/** 'venue' = a bar / restaurant with its own nights, 'planner' = organizes for clients. */
+export type AgencyKind = 'venue' | 'planner';
+
 export interface Agency {
   id: string;
+  kind: AgencyKind;
   companyName: string;
   cui: string;
   registrationNumber: string | null;

@@ -1,14 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, StyleSheet, Text } from 'react-native';
 
-import { AgencyFields, validateAgencyFields, type AgencyFieldErrors } from '@/components/AgencyFields';
 import { Button } from '@/components/Button';
 import { Field } from '@/components/Field';
 import { Header } from '@/components/Header';
 import { PhoneField } from '@/components/PhoneField';
 import { Screen } from '@/components/Screen';
-import { useAgency } from '@/hooks/useAgency';
 import { useAuth } from '@/hooks/useAuth';
 import { useTheme } from '@/hooks/useTheme';
 import { useUserProfile } from '@/hooks/useUserProfile';
@@ -27,14 +25,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  * actually changes. Email used to work this same way (an "Edit profile"
  * change needing a confirmation-link click) before auth went phone-only;
  * now it's just optional contact info, same as a name.
- *
- * Business accounts (useAgency().isAgencyOwner — true whenever a row exists
- * for this user in public.agencies, not a signup-time flag) get an extra
- * section here for editing their company info, reusing the exact same
- * fields/validation as app/agency-signup.tsx via components/AgencyFields.tsx.
- * Submitting it calls useAgency().updateAgency, an UPDATE against the
- * existing row (the "agency owner updates own agency" RLS policy), never an
- * insert — individual accounts never see this section at all.
+ * Company details are edited in app/agency-signup.tsx (Profile's company rows).
  */
 export default function EditProfileScreen() {
   const { t } = useTranslation();
@@ -48,7 +39,6 @@ export default function EditProfileScreen() {
     saveName,
     saveEmail,
   } = useUserProfile();
-  const { agency, isAgencyOwner, hydrated: agencyHydrated, updateAgency } = useAgency();
 
   const initialPhone = user?.phone !== null && user?.phone !== undefined ? splitStoredPhone(user.phone) : null;
 
@@ -64,26 +54,6 @@ export default function EditProfileScreen() {
   const [busy, setBusy] = useState(false);
   const [confirmBusy, setConfirmBusy] = useState(false);
 
-  const [companyName, setCompanyName] = useState(agency?.companyName ?? '');
-  const [cui, setCui] = useState(agency?.cui ?? '');
-  const [registrationNumber, setRegistrationNumber] = useState(agency?.registrationNumber ?? '');
-  const [address, setAddress] = useState(agency?.address ?? '');
-  const [agencyErrors, setAgencyErrors] = useState<AgencyFieldErrors>({});
-
-  // Pre-fills once the agency query resolves — covers the cold-cache case
-  // where this screen mounts before useAgency()'s data has arrived.
-  useEffect(() => {
-    if (agency === null) return;
-    // Syncing local form fields from async agency data once it resolves; a
-    // key-based remount would need broader restructuring this pass didn't
-    // scope in.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setCompanyName(agency.companyName);
-    setCui(agency.cui);
-    setRegistrationNumber(agency.registrationNumber ?? '');
-    setAddress(agency.address ?? '');
-  }, [agency]);
-
   const canSubmit = firstName.trim().length > 0 && lastName.trim().length > 0;
 
   const submit = async () => {
@@ -97,29 +67,12 @@ export default function EditProfileScreen() {
       return;
     }
 
-    let agencyValues: { companyName: string; cui: string; registrationNumber?: string; address?: string } | null =
-      null;
-    if (isAgencyOwner) {
-      const nextAgencyErrors = validateAgencyFields(companyName, cui, t);
-      setAgencyErrors(nextAgencyErrors);
-      if (Object.keys(nextAgencyErrors).length > 0) return;
-      agencyValues = {
-        companyName: companyName.trim(),
-        cui: cui.trim().toUpperCase(),
-        registrationNumber: registrationNumber.trim().length > 0 ? registrationNumber.trim() : undefined,
-        address: address.trim().length > 0 ? address.trim() : undefined,
-      };
-    }
-
     setBusy(true);
     try {
       await saveName(firstName.trim(), lastName.trim());
       // Plain column write — no Supabase Auth involved, no re-verification.
       // Unlike phone below, this never touches the account's auth identity.
       await saveEmail(trimmedEmail.length > 0 ? trimmedEmail : null);
-      if (agencyValues !== null) {
-        await updateAgency(agencyValues);
-      }
 
       const notices: string[] = [];
 
@@ -214,31 +167,6 @@ export default function EditProfileScreen() {
           placeholder={t('phoneAuth.phonePlaceholder')}
         />
 
-        {agencyHydrated && isAgencyOwner ? (
-          <>
-            <Text style={[styles.sectionLabel, { color: tokens.textSecondary }]}>
-              {t('editProfile.businessSectionLabel')}
-            </Text>
-            <AgencyFields
-              companyName={companyName}
-              onChangeCompanyName={(value) => {
-                setCompanyName(value);
-                setAgencyErrors((current) => ({ ...current, companyName: undefined }));
-              }}
-              cui={cui}
-              onChangeCui={(value) => {
-                setCui(value);
-                setAgencyErrors((current) => ({ ...current, cui: undefined }));
-              }}
-              registrationNumber={registrationNumber}
-              onChangeRegistrationNumber={setRegistrationNumber}
-              address={address}
-              onChangeAddress={setAddress}
-              errors={agencyErrors}
-            />
-          </>
-        ) : null}
-
         {error !== null ? (
           <Text style={[styles.error, { color: tokens.destructive }]}>{error}</Text>
         ) : null}
@@ -279,12 +207,5 @@ const styles = StyleSheet.create({
   notice: {
     fontSize: 13,
     paddingHorizontal: spacing.xs,
-  },
-  sectionLabel: {
-    fontSize: 12,
-    fontWeight: '700',
-    letterSpacing: 0.6,
-    textTransform: 'uppercase',
-    marginTop: spacing.md,
   },
 });

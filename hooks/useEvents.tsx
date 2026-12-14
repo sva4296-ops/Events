@@ -22,12 +22,13 @@ import {
   type BulkGuestEntry,
 } from '@/data/eventsRepository';
 import { showDialog } from '@/components/ActionSheet';
-import { useAgency } from '@/hooks/useAgency';
 import { useAuth } from '@/hooks/useAuth';
+import { useSpace } from '@/hooks/useSpace';
 import { useUserProfile } from '@/hooks/useUserProfile';
 import type { AppEvent, CoOrganizerRelation, EventDraft, Guest, RsvpStatus } from '@/types/event';
 import i18n from '@/utils/i18n';
 import { reportSupabaseError, supabaseErrorMessage } from '@/utils/reportError';
+import { agencyForNewEvent } from '@/utils/spaces';
 
 interface EventsResult {
   events: AppEvent[];
@@ -106,7 +107,7 @@ interface EventsResult {
  */
 export function useEvents(): EventsResult {
   const { user } = useAuth();
-  const { agency } = useAgency();
+  const { space, agency: myAgency } = useSpace();
   // Prefer the real name over user.label's email/phone fallback wherever a
   // guest's own event_guests row is written — this is the "who's attending"
   // case flagged for the name feature; the auto-link backfill trigger
@@ -147,11 +148,12 @@ export function useEvents(): EventsResult {
   );
 
   const createEventMutation = useMutation({
-    // Auto-tags the event to the creator's agency, if they own one — see
-    // supabase/migrations/20260813000001_agencies.sql's note on why this is
-    // just a dashboard-filtering tag, not a new access-control boundary; an
-    // individual user (no agency row) passes null, unaffected.
-    mutationFn: (draft: EventDraft) => insertEvent(draft, user?.id ?? '', agency?.id ?? null, agency?.companyName ?? null),
+    // Tagged to the company of the space it's created in (null = personal);
+    // it decides where the event shows up, not who can access it.
+    mutationFn: (draft: EventDraft) => {
+      const agency = agencyForNewEvent(draft.type, space, myAgency);
+      return insertEvent(draft, user?.id ?? '', agency?.id ?? null, agency?.companyName ?? null);
+    },
     onSuccess: (event) => {
       queryClient.setQueryData<AppEvent[]>(queryKey, (current = []) => [event, ...current]);
       void queryClient.invalidateQueries({ queryKey });

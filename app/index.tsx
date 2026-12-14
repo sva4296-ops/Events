@@ -18,20 +18,25 @@ import {
   InvitationListItemSkeleton,
 } from '@/components/InvitationListItem';
 import { Screen } from '@/components/Screen';
+import { SpaceHeader } from '@/components/SpaceHeader';
+import { PlannerSummary, VenueSummary } from '@/components/SpaceSummary';
 import { usePushNotifications } from '@/hooks/usePushNotifications';
 import { useAuth } from '@/hooks/useAuth';
 import { useEventDraft } from '@/hooks/useEventDraft';
 import { useEvents } from '@/hooks/useEvents';
+import { useSpace } from '@/hooks/useSpace';
 import { useUnreadChats } from '@/hooks/useUnreadChats';
 import { useTheme } from '@/hooks/useTheme';
 import { useUserProfile } from '@/hooks/useUserProfile';
 import i18n from '@/utils/i18n';
 import { compareEventsByDate } from '@/utils/eventOrder';
+import { parseIsoDate } from '@/utils/dateInput';
 import { confirmCloseEvent, confirmDelete } from '@/utils/confirm';
 import { hasEndDate, isEventFinished } from '@/utils/format';
 import { reportSupabaseError } from '@/utils/reportError';
 import { myInvitations } from '@/utils/invitations';
 import { staggerIn } from '@/utils/motion';
+import { spaceOfEvent } from '@/utils/spaces';
 import { canOpenEventPage } from '@/utils/spontaneous';
 import { spacing } from '@/utils/theme';
 import { themeRadius, typeface, typography } from '@/utils/themeTokens';
@@ -77,8 +82,10 @@ export default function DashboardScreen() {
   );
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const { events, hydrated, isOwner, isPrimaryOwner, isRestaurant, deleteEvent, updateEvent } = useEvents();
-  const { resetDraft } = useEventDraft();
+  const { events, hydrated: eventsHydrated, isOwner, isPrimaryOwner, isRestaurant, deleteEvent, updateEvent } = useEvents();
+  const { resetDraft, updateDraft } = useEventDraft();
+  const { space, agency, hydrated: spaceHydrated } = useSpace();
+  const hydrated = eventsHydrated && spaceHydrated;
   const { tokens } = useTheme();
   const { firstName, lastName, avatarUrl, avatarCacheKey } = useUserProfile();
   const { user } = useAuth();
@@ -86,19 +93,24 @@ export default function DashboardScreen() {
   // The restaurant's events sit here too (labelled), never under invitations:
   // RLS shows it the whole guest list, so guests[0] wouldn't be "its" row.
   const managesEvent = (event: (typeof events)[number]) => isOwner(event) || isRestaurant(event);
-  const ownedEvents = events.filter(managesEvent).sort(compareEventsByDate);
+  const ownedEvents = events
+    .filter((event) => managesEvent(event) && spaceOfEvent(event, agency) === space)
+    .sort(compareEventsByDate);
   // "Up next" is only what's still ahead; finished events get their own section.
   const isFinished = (event: (typeof events)[number]) => isEventFinished(event);
   const upcomingEvents = ownedEvents.filter((event) => !isFinished(event));
   const finishedEvents = ownedEvents.filter(isFinished);
   const nextEvent = upcomingEvents[0];
+  const nextDate = nextEvent === undefined || nextEvent.date.trim().length === 0 ? null : parseIsoDate(nextEvent.date);
+  const nextDay = nextDate?.toLocaleDateString(i18n.language, { weekday: 'long', day: 'numeric', month: 'long' }) ?? null;
   const invitations = myInvitations(events, managesEvent).sort((a, b) => compareEventsByDate(a.event, b.event));
   const avatarInitials = initials(firstName, lastName);
 
   // Null = not picked yet: open on "mine", or on "invited" when you only
   // have invitations. Agency accounts get the same tabs: they can be invited too.
   const [pickedTab, setPickedTab] = useState<HomeTab | null>(null);
-  const tab: HomeTab = pickedTab ?? (ownedEvents.length === 0 && invitations.length > 0 ? 'invited' : 'mine');
+  // Invitations are yours, not the company's: Personal only.
+  const tab: HomeTab = space !== 'personal' ? 'mine' : pickedTab ?? (ownedEvents.length === 0 && invitations.length > 0 ? 'invited' : 'mine');
   const showMine = tab !== 'invited';
   const showInvited = tab !== 'mine';
   const tabs: { key: HomeTab; label: string; count: number | null }[] = [
@@ -161,27 +173,30 @@ export default function DashboardScreen() {
 
   const startCreating = () => {
     resetDraft();
+    if (space === 'venue') {
+      updateDraft({ type: 'venue' });
+      router.push('/create/invite');
+      return;
+    }
     router.push('/create/type');
   };
 
   return (
     <View style={styles.root}>
-      {/* Cards scroll all the way down, behind the floating "create" button
-          and the home indicator; the padding keeps the last one reachable. */}
-      <Screen
-        bottomSafeArea={false}
-        contentStyle={{ ...styles.content, paddingBottom: styles.content.paddingBottom + insets.bottom }}
-      >
-        <View style={styles.header}>
-          <View style={styles.greeting}>
-            <Text style={[styles.date, { color: tokens.textSecondary }]}>{todayLabel()}</Text>
-            <Text style={[styles.hello, { color: tokens.textPrimary, fontFamily: tokens.displayFont }]} numberOfLines={1}>
-              {firstName !== null && firstName.trim().length > 0
-                ? t('home.greeting', { name: firstName.trim() })
-                : t('home.greetingNoName')}
-            </Text>
-          </View>
-
+      <SpaceHeader
+        overline={
+          space === 'venue' && nextDay !== null
+            ? t('spaces.nextNight', { day: nextDay })
+            : todayLabel()
+        }
+        title={
+          space !== 'personal' && agency !== null
+            ? agency.companyName
+            : firstName !== null && firstName.trim().length > 0
+              ? t('home.greeting', { name: firstName.trim() })
+              : t('home.greetingNoName')
+        }
+        avatar={
           <TouchableOpacity
             onPress={() => router.push('/profile')}
             activeOpacity={0.8}
@@ -194,8 +209,16 @@ export default function DashboardScreen() {
               <GeneratedAvatar seed={user?.id ?? avatarInitials} size={44} />
             )}
           </TouchableOpacity>
-        </View>
-
+        }
+      />
+      {/* Cards scroll all the way down, behind the floating "create" button
+          and the home indicator; the padding keeps the last one reachable. */}
+      <Screen
+        topSafeArea={false}
+        bottomSafeArea={false}
+        contentStyle={{ ...styles.content, paddingBottom: styles.content.paddingBottom + insets.bottom }}
+      >
+        {space !== 'personal' ? null : (
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -230,6 +253,10 @@ export default function DashboardScreen() {
             );
           })}
         </ScrollView>
+        )}
+
+        {space === 'venue' && agency !== null ? <VenueSummary agencyId={agency.id} nextEvent={nextEvent} /> : null}
+        {space === 'planner' ? <PlannerSummary events={upcomingEvents} /> : null}
 
         {showMine ? (
         <View style={styles.section}>
@@ -242,8 +269,8 @@ export default function DashboardScreen() {
           ) : ownedEvents.length === 0 ? (
             <HomeEmptyState
               icon="calendar"
-              headline={t('home.emptyEventsHeadline')}
-              message={t('home.emptyEventsMessage')}
+              headline={t(space === 'personal' ? 'home.emptyEventsHeadline' : `spaces.${space}EmptyHeadline`)}
+              message={t(space === 'personal' ? 'home.emptyEventsMessage' : `spaces.${space}EmptyMessage`)}
               ctaLabel={t('home.createEvent')}
               onPressCta={startCreating}
             />
@@ -268,6 +295,7 @@ export default function DashboardScreen() {
                   </Text>
                   <Animated.View entering={staggerIn(1)}>
                     <MonthGroups
+                      key={space}
                       openFirst
                       events={upcomingEvents.slice(1)}
                       renderRow={(event, index) => (
@@ -278,6 +306,7 @@ export default function DashboardScreen() {
                           onPress={() => openEvent(event)}
                           menuActions={menuFor(event)}
                           role={roleFor(event)}
+                          showProgress={space === 'planner'}
                         />
                       )}
                     />
@@ -379,22 +408,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     // Clears the floating "create" button.
     paddingBottom: 110,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  greeting: {
-    flex: 1,
-    gap: 2,
-  },
-  date: {
-    fontFamily: typeface.bodyMedium,
-    fontSize: 14,
-  },
-  hello: {
-    ...typography.title1,
   },
   avatar: {
     width: 44,

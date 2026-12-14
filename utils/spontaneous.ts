@@ -75,7 +75,8 @@ export function wizardStep(type: EventTypeId | null, step: WizardStep): { step: 
     type === 'spontaneous'
       ? ['type', 'template', 'activity', 'invite', 'plan']
       : type === 'venue'
-        ? ['type', 'invite', 'venue', 'plan']
+        ? // No type step: the venue space only creates venue nights.
+          ['invite', 'venue', 'plan']
         : ['type', 'invite', 'plan'];
   // +1: the share screen after the event is created.
   return { step: order.indexOf(step) + 1, total: order.length + 1 };

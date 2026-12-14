@@ -12,9 +12,9 @@ import { Button } from '@/components/Button';
 import { BackButton } from '@/components/BackButton';
 import { ListGroup, ListRow } from '@/components/ListGroup';
 import { Screen } from '@/components/Screen';
-import { useAgency } from '@/hooks/useAgency';
 import { useAuth } from '@/hooks/useAuth';
 import { GeneratedAvatar } from '@/components/GeneratedAvatar';
+import { useSpace } from '@/hooks/useSpace';
 import { useTheme } from '@/hooks/useTheme';
 import { THEME_IDS, THEMES } from '@/utils/themeTokens';
 import { useUserProfile } from '@/hooks/useUserProfile';
@@ -23,7 +23,7 @@ import { processAvatarPhoto } from '@/utils/imageProcessing';
 import { syncPushLocale } from '@/utils/pushNotifications';
 import { reportSupabaseError } from '@/utils/reportError';
 import { spacing } from '@/utils/theme';
-import { themeRadius, typography } from '@/utils/themeTokens';
+import { typography } from '@/utils/themeTokens';
 import { INVITE_SITE_URL } from '@/utils/whatsappInvite';
 import { setLanguage, SUPPORTED_LANGUAGES, type SupportedLanguage } from '@/utils/i18n';
 
@@ -36,7 +36,7 @@ export default function ProfileScreen() {
   const { t, i18n } = useTranslation();
   const { user, signOut, deleteAccount } = useAuth();
   const { displayName, avatarUrl, avatarCacheKey, uploadAvatar } = useUserProfile();
-  const { isAgencyOwner, hydrated: agencyHydrated } = useAgency();
+  const { space, agency } = useSpace();
   const { tokens, themeId, setThemeId } = useTheme();
   const activeLanguage = i18n.language;
   const contact = user?.email ?? user?.phone ?? null;
@@ -193,21 +193,16 @@ export default function ProfileScreen() {
         <ListRow icon="bell" label={t('profile.notifications')} onPress={() => router.push('/notifications')} />
       </ListGroup>
 
-      {agencyHydrated ? (
+      {/* Only in the business space; adding a company starts from Home's switcher. */}
+      {space !== 'personal' && agency !== null ? (
         <ListGroup title={t('profile.groupEvents')}>
           <ListRow
             icon="briefcase"
-            label={t('profile.agencyAccount')}
-            trailing={
-              isAgencyOwner ? (
-                <View style={[styles.badge, { backgroundColor: tokens.textPrimary }]}>
-                  <Text style={[styles.badgeText, { color: tokens.surface }]}>{t('profile.agencyBadge')}</Text>
-                </View>
-              ) : undefined
-            }
+            label={t('spaces.business')}
+            value={agency.companyName}
             onPress={() => router.push('/agency-signup')}
           />
-          {isAgencyOwner ? (
+          {agency.kind === 'venue' ? (
             <ListRow icon="users" label={t('venue.subscribers.title')} onPress={() => router.push('/venue-subscribers')} />
           ) : null}
         </ListGroup>
@@ -314,16 +309,6 @@ const styles = StyleSheet.create({
   },
   meta: {
     fontSize: 14,
-  },
-  badge: {
-    height: 24,
-    paddingHorizontal: 10,
-    borderRadius: themeRadius.pill,
-    justifyContent: 'center',
-  },
-  badgeText: {
-    fontSize: 12,
-    fontWeight: '600',
   },
   deleteAccount: {
     minHeight: 44,

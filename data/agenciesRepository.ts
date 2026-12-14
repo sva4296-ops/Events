@@ -1,5 +1,5 @@
 import { supabase } from "@/data/supabaseClient";
-import type { Agency } from "@/types/event";
+import type { Agency, AgencyKind } from "@/types/event";
 import type { AgencyRow } from "@/types/supabase";
 
 /**
@@ -11,6 +11,8 @@ import type { AgencyRow } from "@/types/supabase";
 function mapAgencyRow(row: AgencyRow): Agency {
   return {
     id: row.id,
+    // Missing until 20261214000001_agency_kind.sql is applied; same default as the column.
+    kind: row.kind ?? 'venue',
     companyName: row.company_name,
     cui: row.cui,
     registrationNumber: row.registration_number,
@@ -31,6 +33,7 @@ export async function fetchMyAgency(userId: string): Promise<Agency | null> {
 }
 
 export interface AgencyInfo {
+  kind: AgencyKind;
   companyName: string;
   cui: string;
   registrationNumber?: string;
@@ -49,6 +52,7 @@ export async function insertAgency(
     .from("agencies")
     .insert({
       owner_user_id: userId,
+      kind: info.kind,
       company_name: info.companyName,
       cui: info.cui,
       registration_number: info.registrationNumber ?? null,
@@ -60,8 +64,7 @@ export async function insertAgency(
   return mapAgencyRow(data as AgencyRow);
 }
 
-/** Edits the signed-in user's existing agency row — app/edit-profile.tsx's
- * business-info section. Allowed by the "agency owner updates own agency"
+/** Edits the signed-in user's existing agency row — app/agency-signup.tsx. Allowed by the "agency owner updates own agency"
  * policy (20260813000001_agencies.sql), scoped to owner_user_id = auth.uid()
  * the same way the insert policy is. */
 export async function updateAgency(
@@ -71,6 +74,7 @@ export async function updateAgency(
   const { data, error } = await supabase
     .from("agencies")
     .update({
+      kind: info.kind,
       company_name: info.companyName,
       cui: info.cui,
       registration_number: info.registrationNumber ?? null,

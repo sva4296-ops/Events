@@ -294,6 +294,7 @@ export default function PricingScreen() {
           })}
           step={wizardStep(eventType, "plan").step}
           totalSteps={wizardStep(eventType, "plan").total}
+          progressColor={tokens.accentFill}
         />
       ) : (
         <Header

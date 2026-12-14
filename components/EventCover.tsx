@@ -90,6 +90,7 @@ export function EventCover({
   coverTheme,
   photoPath = null,
   thumbnail = false,
+  tall = false,
   style,
   children,
 }: {
@@ -99,6 +100,8 @@ export function EventCover({
   photoPath?: string | null;
   /** Small list square: no illustration, just the colors with the type's icon centered. */
   thumbnail?: boolean;
+  /** See CoverArt: for covers taller than wide. */
+  tall?: boolean;
   style?: StyleProp<ViewStyle>;
   children?: ReactNode;
 }) {
@@ -125,7 +128,7 @@ export function EventCover({
     );
   }
   return (
-    <CoverArt theme={picked ?? defaultCover(type, tokens)} style={style}>
+    <CoverArt theme={picked ?? defaultCover(type, tokens)} tall={tall} style={style}>
       {photoPath !== null ? <CoverPhoto path={photoPath} /> : null}
       {children}
     </CoverArt>

@@ -13,7 +13,7 @@ export type EventTypeId =
 /** 'maybe' is only offered on spontaneous events (see 20261022000001_spontaneous_enums.sql). */
 export type RsvpStatus = 'confirmed' | 'pending' | 'declined' | 'maybe';
 
-/** events.template — which tool a spontaneous event's Plan tab uses. */
+/** events.template — the tool older spontaneous events start with; null = the organizer adds tools from the Plan tab. */
 export const SPONTANEOUS_TEMPLATES = ['karaoke', 'party', 'tasting', 'trip', 'outing', 'limited'] as const;
 export type SpontaneousTemplate = (typeof SPONTANEOUS_TEMPLATES)[number];
 /** events.outing — the kind of outing picked first in the spontaneous wizard. */
@@ -170,10 +170,7 @@ export interface EventDraft {
   endDate: string | null;
   location: string;
   welcomeMessage: string;
-  /** Spontaneous only; ignored for every other type. */
-  template: SpontaneousTemplate | null;
-  outing: OutingKind | null;
-  activity: string | null;
+  /** Spontaneous and venue. */
   startTime: string;
   replyBy: string;
   /** Typed digits; empty = no limit. */

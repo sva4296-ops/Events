@@ -1,19 +1,20 @@
 import Feather from "@expo/vector-icons/Feather";
+import { LinearGradient } from "expo-linear-gradient";
 import { router, useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
-import { EventCover } from "@/components/EventCover";
 import { Button, buttonLabelColor } from "@/components/Button";
+import { defaultCover, EventCover } from "@/components/EventCover";
 import { Header } from "@/components/Header";
 import { Screen } from "@/components/Screen";
 import { useEventDraft } from "@/hooks/useEventDraft";
 import { useEvents } from "@/hooks/useEvents";
 import { useTheme } from "@/hooks/useTheme";
 import { getCoverTheme } from "@/utils/coverThemes";
-import { eventShortSubtitle } from "@/utils/format";
+import { formatEventDate } from "@/utils/format";
 import { spacing } from "@/utils/theme";
-import { themeRadius, typography } from "@/utils/themeTokens";
+import { themeRadius, typeface, typography } from "@/utils/themeTokens";
 
 /** Last step of the create wizard (5 of 5): the event exists; send it out. */
 export default function ShareScreen() {
@@ -47,7 +48,6 @@ export default function ShareScreen() {
   // send-invites lands on the event and never on an empty create form.
   const leave = (
     path:
-      | "/"
       | `/guest/${string}`
       | `/add-guest/${string}`
       | `/send-invites/${string}`
@@ -55,17 +55,21 @@ export default function ShareScreen() {
   ) => {
     resetDraft();
     router.dismissTo("/");
-    if (path === "/") return;
     router.push(`/guest/${event.id}`);
     if (path !== `/guest/${event.id}`) router.push(path);
   };
 
-  // Text over the cover: dark on light themes (and on Classic in a light app theme).
-  const coverInk = (getCoverTheme(event.coverTheme)?.light ?? (tokens.mode === "light" && tokens.coverBase === undefined)) ? "#2B2740" : "#FFFFFF";
+  // Same card as the wizard's invitation step, finished.
+  const lightCover = (getCoverTheme(event.coverTheme) ?? defaultCover(event.type, tokens)).light;
+  const coverInk = lightCover ? "#2B2740" : "#FFFFFF";
+  const when = [formatEventDate(event.date), event.startTime?.trim() ?? ""].filter((part) => part.length > 0).join(" · ");
+  const location = event.location.trim();
+  const message = event.welcomeMessage.trim();
 
   return (
     <Screen
       coverTheme={event.coverTheme}
+      contentStyle={styles.content}
       footer={
         // One way forward: invite (WhatsApp is offered right on that screen),
         // or a quiet "later" into the event.
@@ -88,91 +92,42 @@ export default function ShareScreen() {
         </>
       }
     >
-      <View style={styles.top}>
-        <TouchableOpacity
-          style={[
-            styles.close,
-            { backgroundColor: tokens.surface, borderColor: tokens.border },
-          ]}
-          onPress={() => leave("/")}
-          accessibilityRole="button"
-          accessibilityLabel={t("common.done")}
-          activeOpacity={0.7}
-        >
-          <Feather name="x" size={20} color={tokens.textPrimary} />
-        </TouchableOpacity>
+      <View style={styles.copy}>
+        <Text style={[styles.title, { color: tokens.textPrimary }]}>{t("createWizard.shareTitle")}</Text>
+        <Text style={[styles.subtitle, { color: tokens.textSecondary }]}>{t("createWizard.shareSubtitle")}</Text>
       </View>
 
-      <View style={styles.hero}>
-        {/* The invitation as guests will get it: its cover theme, name and date. */}
-        <EventCover
-          type={event.type}
-          coverTheme={event.coverTheme}
-          style={[styles.invite, { borderColor: tokens.border }, tokens.surfaceElevatedShadow ?? undefined]}
-        >
-          <View style={styles.inviteText}>
-            <Text style={[styles.inviteName, { color: coverInk, fontFamily: tokens.displayFont }]} numberOfLines={2}>
-              {event.name}
-            </Text>
-            <Text style={[styles.inviteMeta, { color: coverInk }]} numberOfLines={1}>
-              {eventShortSubtitle(event)}
-            </Text>
+      {/* Takes all the height left above the buttons; long texts push it taller and the screen scrolls. */}
+      <View style={[styles.card, { backgroundColor: tokens.surface, borderColor: tokens.border }, tokens.surfaceElevatedShadow ?? undefined]}>
+        <EventCover type={event.type} coverTheme={event.coverTheme} tall style={styles.cover}>
+          <View style={[styles.chip, { borderColor: coverInk }]}>
+            <Text style={[styles.chipText, { color: coverInk }]}>{t(`eventTypes.${event.type}.label`)}</Text>
           </View>
+          {/* Keeps the text readable over the illustration. */}
+          <LinearGradient
+            colors={lightCover ? ["rgba(255,255,255,0)", "rgba(255,255,255,0.6)"] : ["rgba(0,0,0,0)", "rgba(0,0,0,0.55)"]}
+            style={styles.coverText}
+          >
+            <Text style={[styles.name, { color: coverInk, fontFamily: tokens.displayFont }]}>{event.name}</Text>
+            <Text style={[styles.meta, { color: coverInk }]}>{when}</Text>
+            {location.length > 0 ? <Text style={[styles.meta, { color: coverInk }]}>{location}</Text> : null}
+          </LinearGradient>
         </EventCover>
-
-        <View style={styles.copy}>
-          <Text style={[styles.title, { color: tokens.textPrimary }]}>
-            {t("createWizard.shareTitle")}
-          </Text>
-          <Text style={[styles.subtitle, { color: tokens.textSecondary }]}>
-            {t("createWizard.shareSubtitle")}
-          </Text>
-        </View>
+        {message.length > 0 ? <Text style={[styles.message, { color: tokens.textPrimary }]}>{message}</Text> : null}
       </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  top: {
-    flexDirection: "row",
-    justifyContent: "flex-end",
-    paddingTop: spacing.lg,
-  },
-  close: {
-    width: 44,
-    height: 44,
-    borderRadius: themeRadius.pill,
-    borderWidth: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  hero: {
-    alignItems: "center",
-    gap: 22,
-    paddingTop: spacing.md,
-  },
-  invite: {
-    width: "88%",
-    aspectRatio: 1.35,
-    borderRadius: themeRadius.xl,
-    borderWidth: 1,
-    justifyContent: "flex-end",
-  },
-  inviteText: {
-    padding: spacing.lg,
-    gap: 4,
-  },
-  inviteName: {
-    fontSize: 28,
-    lineHeight: 34,
-  },
-  inviteMeta: {
-    fontSize: 14,
-    opacity: 0.85,
+  content: {
+    flexGrow: 1,
+    paddingTop: spacing.xl,
+    paddingBottom: spacing.sm,
+    gap: spacing.xl,
   },
   copy: {
-    gap: 10,
+    gap: 6,
     alignItems: "center",
   },
   title: {
@@ -185,5 +140,49 @@ const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 22,
     textAlign: "center",
+  },
+  card: {
+    flexGrow: 1,
+    borderRadius: themeRadius.xl,
+    borderWidth: 1,
+    overflow: "hidden",
+  },
+  cover: {
+    flexGrow: 1,
+    minHeight: 260,
+    justifyContent: "space-between",
+  },
+  coverText: {
+    padding: spacing.lg,
+    paddingTop: 48,
+    gap: 4,
+  },
+  chip: {
+    alignSelf: "flex-start",
+    margin: spacing.lg,
+    borderWidth: 1,
+    borderRadius: themeRadius.pill,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+  },
+  chipText: {
+    fontFamily: typeface.bodySemiBold,
+    fontSize: 12,
+  },
+  name: {
+    fontSize: 36,
+    lineHeight: 42,
+    marginBottom: 4,
+  },
+  meta: {
+    fontFamily: typeface.bodyMedium,
+    fontSize: 15,
+    lineHeight: 21,
+  },
+  message: {
+    fontFamily: typeface.body,
+    fontSize: 16,
+    lineHeight: 23,
+    padding: spacing.lg,
   },
 });

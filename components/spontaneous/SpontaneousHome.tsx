@@ -22,6 +22,7 @@ import {
   Eyebrow,
   SpCard,
 } from "@/components/spontaneous/parts";
+import { PollCard } from "@/components/spontaneous/PollCard";
 import { useEventContent } from "@/hooks/useEventContent";
 import { TOUR_TARGETS } from "@/hooks/useGettingStarted";
 import { useSpontaneous } from "@/hooks/useSpontaneous";
@@ -30,7 +31,6 @@ import type { AppEvent } from "@/types/event";
 import type { Moment } from "@/types/guest";
 import { daysUntilEvent, isEventFinished } from "@/utils/format";
 import { floatingTabBar, gSpace, tabBarBottomInset } from "@/utils/guestTheme";
-import { haptics } from "@/utils/haptics";
 import { staggerIn } from "@/utils/motion";
 import { timeAgo } from "@/utils/relativeTime";
 import { formatSpontaneousWhen } from "@/utils/spontaneous";
@@ -54,7 +54,8 @@ export function SpontaneousHome({
   const postMomentRef = useTourTarget(TOUR_TARGETS.moment);
   const [viewerMoment, setViewerMoment] = useState<Moment | null>(null);
   const insets = useSafeAreaInsets();
-  const { content, myPollVote, vote } = useSpontaneous(event.id);
+  const spontaneous = useSpontaneous(event.id);
+  const { content } = spontaneous;
   const { content: social, deleteMoment } = useEventContent(event.id);
   const days = daysUntilEvent(event.date);
   const tabBarClearance =
@@ -69,9 +70,7 @@ export function SpontaneousHome({
     (sum, a) => sum + 1 + (a.plusOne ? 1 : 0),
     0,
   );
-  const poll = content?.poll ?? null;
-  const totalVotes = content?.pollVotes.length ?? 0;
-  const template = event.template ?? "party";
+  const template = event.template ?? "custom";
   // Same rule as the tabs layout: Invitați is the organizers' and closes once the night is over.
   const canOpenGuests = owner && !isEventFinished(event);
 
@@ -171,84 +170,10 @@ export function SpontaneousHome({
           )}
         </TouchableOpacity>
 
-        {poll !== null ? (
-          <SpCard>
-            <Eyebrow>{t("spontaneous.poll.eyebrow")}</Eyebrow>
-            <View style={styles.pollHead}>
-              <Text
-                style={[styles.pollQuestion, { color: tokens.textPrimary }]}
-              >
-                {poll.question}
-              </Text>
-              {owner ? (
-                <TouchableOpacity
-                  onPress={() => router.push(`/poll/${event.id}`)}
-                  accessibilityRole="button"
-                  accessibilityLabel={t("spontaneous.poll.edit")}
-                  hitSlop={10}
-                >
-                  <Feather
-                    name="edit-2"
-                    size={17}
-                    color={tokens.textSecondary}
-                  />
-                </TouchableOpacity>
-              ) : null}
-            </View>
-            {poll.options.map((option) => {
-              const count =
-                content?.pollVotes.filter((v) => v.optionId === option.id)
-                  .length ?? 0;
-              const mine = myPollVote === option.id;
-              return (
-                <TouchableOpacity
-                  key={option.id}
-                  onPress={() => {
-                    if (mine) return;
-                    haptics.tap();
-                    vote(option.id);
-                  }}
-                  activeOpacity={0.8}
-                  accessibilityRole="radio"
-                  accessibilityState={{ checked: mine }}
-                  accessibilityLabel={`${option.label}, ${count}`}
-                  style={[
-                    styles.option,
-                    {
-                      borderColor: mine ? tokens.accentPrimary : tokens.border,
-                      borderWidth: mine ? 2 : 1,
-                    },
-                  ]}
-                >
-                  <View
-                    style={[
-                      styles.optionFill,
-                      {
-                        backgroundColor: tokens.accentTint,
-                        width: `${totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0}%`,
-                      },
-                    ]}
-                  />
-                  <Text
-                    style={[styles.optionLabel, { color: tokens.textPrimary }]}
-                  >
-                    {option.label}
-                  </Text>
-                  <Text
-                    style={[styles.optionCount, { color: tokens.textPrimary }]}
-                  >
-                    {count}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-            <Text style={[styles.hint, { color: tokens.textSecondary }]}>
-              {myPollVote !== null
-                ? t("spontaneous.poll.voted")
-                : t("spontaneous.poll.hint")}
-            </Text>
-          </SpCard>
-        ) : owner ? (
+        {content?.polls.map((poll) => (
+          <PollCard key={poll.id} poll={poll} owner={owner} hook={spontaneous} />
+        ))}
+        {owner && content?.polls.length === 0 ? (
           <SpCard>
             <Eyebrow>{t("spontaneous.poll.eyebrow")}</Eyebrow>
             <Text style={[styles.muted, { color: tokens.textSecondary }]}>
@@ -433,42 +358,6 @@ const styles = StyleSheet.create({
   moreText: {
     fontSize: 12,
     fontWeight: "700",
-  },
-  pollHead: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-  },
-  pollQuestion: {
-    flex: 1,
-    fontSize: 16,
-    fontWeight: "700",
-  },
-  option: {
-    minHeight: 46,
-    borderRadius: 14,
-    overflow: "hidden",
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: 14,
-  },
-  optionFill: {
-    position: "absolute",
-    left: 0,
-    top: 0,
-    bottom: 0,
-  },
-  optionLabel: {
-    flex: 1,
-    fontSize: 15,
-  },
-  optionCount: {
-    fontSize: 15,
-    fontWeight: "700",
-    fontVariant: ["tabular-nums"],
-  },
-  hint: {
-    fontSize: 12,
   },
   update: {
     gap: 12,

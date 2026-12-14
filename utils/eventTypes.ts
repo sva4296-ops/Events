@@ -107,7 +107,7 @@ export function eventTypeLabel(event: Pick<AppEvent, 'type' | 'template'>, t: TF
  * Light/dark gradient pair per event type, for theme-aware surfaces (the
  * invite preview header). Deliberately separate from EVENT_TYPES' own
  * `gradient` field above, which stays light-mode-only and keeps driving
- * every other consumer (TypeTile, EventListItem, InvitationListItem,
+ * every other consumer (EventListItem, InvitationListItem,
  * InviteCard's icon strip) unchanged.
  *
  * Single centralized lookup, keyed by event_type — adding a new event type

@@ -18,7 +18,7 @@ import {
   votePoll,
 } from '@/data/spontaneousRepository';
 import { useAuth } from '@/hooks/useAuth';
-import type { BillSplit, PlanItemKind, PollOption, SpontaneousContent } from '@/types/spontaneous';
+import type { BillSplit, EventPoll, PlanItemKind, SpontaneousContent } from '@/types/spontaneous';
 import i18n from '@/utils/i18n';
 import { reportSupabaseError, supabaseErrorMessage } from '@/utils/reportError';
 
@@ -78,34 +78,37 @@ export function useSpontaneous(eventId: string, enabled = true) {
   const content = query.data ?? null;
 
   // ---------------------------------------------------------------- vote
-  const myPollVote = useMemo(
-    () => content?.pollVotes.find((vote) => vote.userId === userId)?.optionId ?? null,
+  const myPollVote = useCallback(
+    (pollId: string) => content?.pollVotes.find((v) => v.pollId === pollId && v.userId === userId)?.optionId ?? null,
     [content, userId],
   );
 
   const vote = useCallback(
-    (optionId: string) => {
-      const poll = content?.poll;
-      if (poll == null || userId === null) return;
+    (pollId: string, optionId: string) => {
+      if (userId === null) return;
       mutate({
-        run: () => votePoll(poll.id, userId, optionId),
+        run: () => votePoll(pollId, userId, optionId),
         patch: (current) => ({
           ...current,
-          pollVotes: [...current.pollVotes.filter((v) => v.userId !== userId), { userId, optionId }],
+          pollVotes: [
+            ...current.pollVotes.filter((v) => !(v.pollId === pollId && v.userId === userId)),
+            { pollId, userId, optionId },
+          ],
         }),
       });
     },
-    [content, userId, mutate],
+    [userId, mutate],
   );
 
-  const savePollAsync = useCallback(
-    (question: string, options: PollOption[]) => mutateAsync({ run: () => savePoll(eventId, question, options) }),
-    [eventId, mutateAsync],
-  );
+  const savePollAsync = useCallback((poll: EventPoll) => mutateAsync({ run: () => savePoll(poll) }), [mutateAsync]);
 
   const removePoll = useCallback(
-    () => mutate({ run: () => deletePoll(eventId), patch: (current) => ({ ...current, poll: null, pollVotes: [] }) }),
-    [eventId, mutate],
+    (pollId: string) =>
+      mutate({
+        run: () => deletePoll(pollId),
+        patch: (current) => ({ ...current, polls: current.polls.filter((poll) => poll.id !== pollId) }),
+      }),
+    [mutate],
   );
 
   // ---------------------------------------------------------------- plan

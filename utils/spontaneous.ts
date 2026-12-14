@@ -68,18 +68,25 @@ export function templateMeta(template: SpontaneousTemplate | null): TemplateMeta
  * cover theme and details, app/create/invite.tsx); the plan comes last and
  * creates the event.
  */
-type WizardStep = 'type' | 'template' | 'activity' | 'invite' | 'venue' | 'plan';
+type WizardStep = 'type' | 'invite' | 'venue' | 'plan';
 
 export function wizardStep(type: EventTypeId | null, step: WizardStep): { step: number; total: number } {
   const order: WizardStep[] =
-    type === 'spontaneous'
-      ? ['type', 'template', 'activity', 'invite', 'plan']
-      : type === 'venue'
-        ? // No type step: the venue space only creates venue nights.
-          ['invite', 'venue', 'plan']
-        : ['type', 'invite', 'plan'];
+    type === 'venue'
+      ? // No type step: the venue space only creates venue nights.
+        ['invite', 'venue', 'plan']
+      : ['type', 'invite', 'plan'];
   // +1: the share screen after the event is created.
   return { step: order.indexOf(step) + 1, total: order.length + 1 };
+}
+
+/** The Plan tab's lists, in the order shown. */
+export const PLAN_KINDS: readonly PlanItemKind[] = ['bring', 'song', 'wine'];
+
+/** Lists on the Plan tab: the older template's own, plus any that already has something in it. */
+export function visiblePlanKinds(template: SpontaneousTemplate | null, items: readonly { kind: PlanItemKind }[]): PlanItemKind[] {
+  const own = template === null ? null : TEMPLATES[template].planKind;
+  return PLAN_KINDS.filter((kind) => kind === own || items.some((item) => item.kind === kind));
 }
 
 /** "vineri, 30 octombrie · 21:00" in the app language; no year (the event is days away). */

@@ -8,17 +8,22 @@ import { harmonizeCoverTheme, type CoverDecoration, type CoverTheme } from '@/ut
 /** Every cover is drawn in this box and cropped to fill (slice), so any size works. */
 const W = 160;
 const H = 100;
+/** Drawn around the middle of the box; the other decorations sit in its right half. */
+const CENTERED: readonly CoverDecoration[] = ['wedrings', 'sun', 'gold', 'flags'];
 
 /** A cover theme drawn in code: gradient, two glows, one decoration, tuned to the app theme. Static. */
 export function CoverArt({
   theme: picked,
   plain = false,
+  tall = false,
   style,
   children,
 }: {
   theme: CoverTheme;
   /** Gradient and glows only: the decoration is cropped into a smudge at thumbnail size. */
   plain?: boolean;
+  /** Taller than wide: crop around the decoration, which a centered crop would cut in half. */
+  tall?: boolean;
   style?: StyleProp<ViewStyle>;
   children?: ReactNode;
 }) {
@@ -56,7 +61,12 @@ export function CoverArt({
       </View>
 
       <View style={StyleSheet.absoluteFill} pointerEvents="none">
-        <Svg width="100%" height="100%" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice">
+        <Svg
+          width="100%"
+          height="100%"
+          viewBox={`0 0 ${W} ${H}`}
+          preserveAspectRatio={tall && !CENTERED.includes(theme.decoration) ? 'xMaxYMid slice' : 'xMidYMid slice'}
+        >
           {plain ? null : <Decoration kind={theme.decoration} ink={theme.ink} />}
         </Svg>
       </View>

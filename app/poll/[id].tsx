@@ -11,17 +11,17 @@ import { Screen } from '@/components/Screen';
 import { useEvents } from '@/hooks/useEvents';
 import { useSpontaneous } from '@/hooks/useSpontaneous';
 import { useTheme } from '@/hooks/useTheme';
-import type { AppEvent } from '@/types/event';
+import type { AppEvent, SpontaneousTemplate } from '@/types/event';
 import type { EventPoll, PollOption } from '@/types/spontaneous';
 import { confirmDelete } from '@/utils/confirm';
 import { generateId } from '@/utils/uuid';
 
 const MAX_OPTIONS = 6;
 
-/** Owner: create or edit a spontaneous event's group vote (one per event). */
+/** Owner: create a group vote, or edit one (`?pollId=`). */
 export default function PollFormScreen() {
   const { t } = useTranslation();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, pollId } = useLocalSearchParams<{ id: string; pollId?: string }>();
   const { getEvent, isOwner } = useEvents();
   const event = getEvent(id);
   const { content } = useSpontaneous(id ?? '');
@@ -40,20 +40,33 @@ export default function PollFormScreen() {
       </Screen>
     );
   }
-  return <PollForm event={event} existing={content.poll} />;
+  const existing = content.polls.find((poll) => poll.id === pollId) ?? null;
+  // Older templates suggest a first question; everything else starts blank.
+  return <PollForm event={event} existing={existing} suggested={content.polls.length === 0 ? event.template : null} />;
 }
 
-function PollForm({ event, existing }: { event: AppEvent; existing: EventPoll | null }) {
+function PollForm({
+  event,
+  existing,
+  suggested,
+}: {
+  event: AppEvent;
+  existing: EventPoll | null;
+  suggested: SpontaneousTemplate | null;
+}) {
   const { t } = useTranslation();
   const { tokens } = useTheme();
   const { savePoll, removePoll } = useSpontaneous(event.id);
-  const template = event.template ?? 'party';
+  const [pollId] = useState(() => existing?.id ?? generateId());
   const [question, setQuestion] = useState(
-    existing?.question ?? t(`spontaneous.templates.${template}.pollQuestion`),
+    existing?.question ?? (suggested !== null ? t(`spontaneous.templates.${suggested}.pollQuestion`) : ''),
   );
   const [options, setOptions] = useState<PollOption[]>(
     existing?.options ??
-      (t(`spontaneous.templates.${template}.pollOptions`, { returnObjects: true }) as string[]).map((label) => ({
+      (suggested !== null
+        ? (t(`spontaneous.templates.${suggested}.pollOptions`, { returnObjects: true }) as string[])
+        : ['', '']
+      ).map((label) => ({
         id: generateId().slice(0, 8),
         label,
       })),
@@ -66,10 +79,12 @@ function PollForm({ event, existing }: { event: AppEvent; existing: EventPoll | 
   const save = async () => {
     setBusy(true);
     try {
-      await savePoll(
-        question.trim(),
-        filled.map((option) => ({ id: option.id, label: option.label.trim() })),
-      );
+      await savePoll({
+        id: pollId,
+        eventId: event.id,
+        question: question.trim(),
+        options: filled.map((option) => ({ id: option.id, label: option.label.trim() })),
+      });
       router.back();
     } catch {
       setBusy(false);
@@ -89,7 +104,7 @@ function PollForm({ event, existing }: { event: AppEvent; existing: EventPoll | 
                 variant="danger"
                 onPress={() =>
                   confirmDelete(t('spontaneous.poll.deleteTitle'), t('spontaneous.poll.deleteBody'), () => {
-                    removePoll();
+                    removePoll(existing.id);
                     router.back();
                   })
                 }

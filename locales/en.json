@@ -852,10 +852,8 @@
     "detailsButton": "Preview invitation",
     "detailsTitle": "The story's details",
     "detailsSubtitle": "Everything your guests need to know.",
-    "namePlaceholder": "Ana & Mihai",
     "pastDateError": "Choose today or a later date.",
     "locationPlaceholder": "The Royal House, Brașov",
-    "welcomeMessagePlaceholder": "We'd love to have you with us on our special day.",
     "previewButton": "Looks good",
     "previewTitle": "This is how guests will get it",
     "previewSubtitle": "The link also opens in the browser, no app install needed.",
@@ -1287,8 +1285,6 @@
           "Vote on the time",
           "Split the cost"
         ],
-        "namePlaceholder": "Karaoke with Mihai",
-        "messagePlaceholder": "Private room booked, mics ready, no excuses accepted. 🎤",
         "planTitle": "Song queue",
         "planSub": "Vote for the songs.",
         "planCta": "What are we singing? Vote on the queue.",
@@ -1308,8 +1304,6 @@
           "Vote on the theme",
           "Split the costs"
         ],
-        "namePlaceholder": "Housewarming at Ioana's",
-        "messagePlaceholder": "I finally moved! Let's christen the flat with pizza, music and lovely people. 🏠",
         "planTitle": "Who brings what",
         "planSub": "Who brings what.",
         "planCta": "What are you bringing? Pick from the list so we don't all show up with crisps.",
@@ -1328,8 +1322,6 @@
           "Wine rating sheet",
           "Split ticket + transport"
         ],
-        "namePlaceholder": "Tasting at Dealu Mare",
-        "messagePlaceholder": "Winery booked for our group: 6 wines, a cheese platter and a sommelier. Limited spots! 🍷",
         "planTitle": "Tonight's wines",
         "planSub": "Rate each wine.",
         "planCta": "Rate the wines during the tasting.",
@@ -1348,8 +1340,6 @@
           "Vote",
           "Shared costs"
         ],
-        "namePlaceholder": "Mountain weekend",
-        "messagePlaceholder": "Leaving Friday night, back Sunday. Come with us! 🏔️",
         "planTitle": "Gear to bring",
         "planSub": "Who brings what.",
         "planCta": "What are you bringing? Pick from the list.",
@@ -1367,8 +1357,6 @@
           "Vote",
           "Bill"
         ],
-        "namePlaceholder": "Bowling Thursday",
-        "messagePlaceholder": "Going out, join us! 🎳",
         "planTitle": "The plan",
         "planSub": "Where and when we meet.",
         "planCta": "See the plan.",
@@ -1388,8 +1376,6 @@
           "Vote",
           "Bill"
         ],
-        "namePlaceholder": "Concert night",
-        "messagePlaceholder": "Spots are limited, tell me quickly if you're in. 🎟️",
         "planTitle": "The plan",
         "planSub": "Where and when we meet.",
         "planCta": "See the plan.",
@@ -1399,12 +1385,15 @@
           "Straight there"
         ],
         "billTitle": "Tickets"
+      },
+      "custom": {
+        "planTitle": "The plan",
+        "planSub": "All you need to know.",
+        "planCta": "See what's in the plan.",
+        "billTitle": "The bill"
       }
     },
     "wizard": {
-      "stepTemplate": "Template",
-      "templateTitle": "What kind of night out?",
-      "templateSubtitle": "Pick how it's organised. You choose the activity next.",
       "timeLabel": "Time",
       "timePlaceholder": "Pick a time",
       "replyByLabel": "Reply by",
@@ -1413,15 +1402,7 @@
       "replyByAfterDate": "The reply deadline has to be before the event.",
       "spotLimitLabel": "Spot limit (optional)",
       "spotLimitPlaceholder": "No limit",
-      "spotLimitHint": "People, +1s included.",
-      "stepActivity": "Activity",
-      "activityTitle": "What are you doing?",
-      "activitySubtitle": "For \"{{outing}}\". Adds the right tool and picks the theme.",
-      "adds": "Adds",
-      "tool": "Tool",
-      "theme": "Theme",
-      "title": "Title",
-      "skip": "Skip"
+      "spotLimitHint": "People, +1s included."
     },
     "rsvp": {
       "question": "Are you coming?",
@@ -1544,33 +1525,21 @@
     },
     "outings": {
       "party": {
-        "name": "Party",
-        "description": "At home, in the park or at a friend's.",
-        "features": "Who brings what · Vote · Costs",
         "stage1": "Plan",
         "stage2": "RSVPs",
         "stage4": "Gallery"
       },
       "outing": {
-        "name": "Night out",
-        "description": "Restaurant, bar, karaoke, bowling.",
-        "features": "Vote · Bill",
         "stage1": "Plan",
         "stage2": "Who’s coming",
         "stage4": "Gallery"
       },
       "limited": {
-        "name": "Limited spots",
-        "description": "Tasting, concert, class, match.",
-        "features": "Max spots · Vote · Bill",
         "stage1": "Announcement",
         "stage2": "Spots",
         "stage4": "Gallery"
       },
       "trip": {
-        "name": "Trip",
-        "description": "A day or a whole weekend.",
-        "features": "Gear list · Vote · Shared costs",
         "stage1": "Itinerary",
         "stage2": "Packing",
         "stage4": "Journal"
@@ -1578,168 +1547,125 @@
     },
     "activities": {
       "home": {
-        "name": "At home",
-        "title": "Night at mine",
         "stage": "At mine",
         "countdownUntil": "until the night at mine",
         "countdownToday": "Tonight. At mine."
       },
       "grill": {
-        "name": "Barbecue",
-        "title": "Weekend barbecue",
         "stage": "BBQ",
         "countdownUntil": "until the BBQ",
         "countdownToday": "Today. BBQ."
       },
       "birthday": {
-        "name": "Someone's birthday",
-        "title": "My birthday",
         "stage": "The celebration",
         "countdownUntil": "until the celebration",
         "countdownToday": "Today we celebrate."
       },
       "movie": {
-        "name": "Movie",
-        "title": "Movie night",
         "stage": "Movie night",
         "countdownUntil": "until movie night",
         "countdownToday": "Tonight. Movie."
       },
       "games": {
-        "name": "Games",
-        "title": "Game night",
         "stage": "Game night",
         "countdownUntil": "until game night",
         "countdownToday": "Tonight. Game night."
       },
       "karaoke": {
-        "name": "Karaoke",
-        "title": "Karaoke Friday",
         "stage": "Karaoke night",
         "countdownUntil": "until karaoke night",
         "countdownToday": "Tonight. The mic is yours."
       },
       "bowling": {
-        "name": "Bowling",
-        "title": "Bowling Thursday",
         "stage": "Bowling night",
         "countdownUntil": "until bowling",
         "countdownToday": "Today. Bowling."
       },
       "dinner": {
-        "name": "Dinner",
-        "title": "Dinner out",
         "stage": "Dinner",
         "countdownUntil": "until dinner",
         "countdownToday": "Tonight. Dinner."
       },
       "bar": {
-        "name": "Bar",
-        "title": "Bar night",
         "stage": "Drinks",
         "countdownUntil": "until drinks",
         "countdownToday": "Tonight. Drinks."
       },
       "escape": {
-        "name": "Escape room",
-        "title": "Escape room",
         "stage": "Escape",
         "countdownUntil": "until the escape",
         "countdownToday": "Today. Escape."
       },
       "billiards": {
-        "name": "Billiards",
-        "title": "Billiards night",
         "stage": "Pool night",
         "countdownUntil": "until pool night",
         "countdownToday": "Tonight. Pool."
       },
       "wine": {
-        "name": "Wine tasting",
-        "title": "Wine tasting",
         "stage": "Tasting",
         "countdownUntil": "until the tasting",
         "countdownToday": "Today. Tasting."
       },
       "concert": {
-        "name": "Concert",
-        "title": "Concert night",
         "stage": "Live",
         "countdownUntil": "until live",
         "countdownToday": "Today. Live."
       },
       "workshop": {
-        "name": "Class or workshop",
-        "title": "Workshop",
         "stage": "Workshop",
         "countdownUntil": "until the workshop",
         "countdownToday": "Today. Workshop."
       },
       "match": {
-        "name": "Match",
-        "title": "Going to the match",
         "stage": "Matchday",
         "countdownUntil": "until matchday",
         "countdownToday": "Today is matchday."
       },
       "theatre": {
-        "name": "Theatre",
-        "title": "Theatre night",
         "stage": "Showtime",
         "countdownUntil": "until showtime",
         "countdownToday": "Tonight. Showtime."
       },
       "mountain": {
-        "name": "Mountains",
-        "title": "Mountain weekend",
         "stage": "Mountain mode",
         "countdownUntil": "until the mountains",
         "countdownToday": "Today. Mountains."
       },
       "sea": {
-        "name": "Seaside",
-        "title": "Seaside weekend",
         "stage": "Beach mode",
         "countdownUntil": "until the sea",
         "countdownToday": "Today. Sea."
       },
       "citybreak": {
-        "name": "City break",
-        "title": "City break",
         "stage": "City break",
         "countdownUntil": "until we leave",
         "countdownToday": "Today. We leave."
       },
       "camping": {
-        "name": "Camping",
-        "title": "Camping",
         "stage": "Off-grid",
         "countdownUntil": "until we go off-grid",
         "countdownToday": "Today. Off-grid."
       },
       "other": {
-        "name": "Something else",
-        "title": "",
         "stage": "Day X",
         "countdownUntil": "until day X",
         "countdownToday": "Today is day X."
       }
     },
     "tools": {
-      "song": "Song queue with votes",
+      "addTitle": "Add to the plan",
+      "poll": "Vote",
+      "song": "Songs with votes",
       "bring": "Who brings what",
-      "wine": "Wine tasting notes",
-      "gear": "Gear to bring",
-      "none": "Vote and bill split"
+      "wine": "Tasting with scores",
+      "bill": "Split the bill"
     }
   },
   "venue": {
     "wizard": {
       "stepSetup": "Spots",
       "setupTitle": "Spots & bookings",
-      "setupSubtitle": "Areas people can book, arrival times and entry.",
-      "namePlaceholder": "Karaoke Night",
-      "messagePlaceholder": "The biggest karaoke night in the Old Town: 2 stages, 4,000 songs and a DJ in between. Book your table early! 🎤"
+      "setupSubtitle": "Areas people can book, arrival times and entry."
     },
     "setup": {
       "zonesTitle": "Areas",
@@ -1995,11 +1921,11 @@
     "classic": "Classic"
   },
   "compose": {
-    "title": "Your invitation",
+    "namePlaceholder": "Add a title",
+    "messagePlaceholder": "Write a message for your guests (optional)",
     "stepName": "Invitation",
-    "whenPlaceholder": "Pick the date below",
-    "themeLabel": "Theme",
-    "detailsLabel": "Details"
+    "previousTheme": "Previous theme",
+    "nextTheme": "Next theme"
   },
   "editGuest": {
     "title": "Edit guest",

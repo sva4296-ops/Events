@@ -9,7 +9,7 @@ export interface PollOption {
   label: string;
 }
 
-/** One group vote per event ("What time do we meet?"). */
+/** A group vote; an event can have several ("What time do we meet?"). */
 export interface EventPoll {
   id: string;
   eventId: string;
@@ -18,6 +18,7 @@ export interface EventPoll {
 }
 
 export interface PollVote {
+  pollId: string;
   userId: string;
   optionId: string;
 }
@@ -72,7 +73,7 @@ export interface Attendee {
 }
 
 export interface SpontaneousContent {
-  poll: EventPoll | null;
+  polls: EventPoll[];
   pollVotes: PollVote[];
   planItems: PlanItem[];
   itemVotes: PlanItemVote[];

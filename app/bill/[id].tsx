@@ -46,7 +46,7 @@ function BillForm({ event, content, existing }: { event: AppEvent; content: Spon
   const { t } = useTranslation();
   const { tokens } = useTheme();
   const { saveBill, removeBill } = useSpontaneous(event.id);
-  const template = event.template ?? 'party';
+  const template = event.template ?? 'custom';
   // Default head count: everyone coming (+1s) plus the host, or the spot limit.
   const defaultPeople = event.spotLimit ?? spotsTaken(content.attendees) + 1;
   const [title, setTitle] = useState(existing?.title ?? t(`spontaneous.templates.${template}.billTitle`));

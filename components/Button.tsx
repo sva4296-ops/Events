@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { StyleSheet, Text, View, type TextStyle, type ViewStyle } from 'react-native';
+import { cloneElement, type ReactElement } from 'react';
+import { StyleSheet, Text, View, type ColorValue, type TextStyle, type ViewStyle } from 'react-native';
 
 import { ScaleTouchable } from '@/components/ScaleTouchable';
 import { useTheme } from '@/hooks/useTheme';
@@ -23,8 +23,8 @@ interface ButtonProps {
   variant?: ButtonVariant;
   disabled?: boolean;
   style?: ViewStyle;
-  /** Optional leading icon (20px, drawn by the caller in `iconColor`). */
-  icon?: ReactNode;
+  /** Optional leading icon (about 20px); always drawn in the label's color. */
+  icon?: ReactElement<{ color?: ColorValue }>;
 }
 
 /**
@@ -62,7 +62,8 @@ export function Button({
       accessibilityState={{ disabled }}
       style={[styles.base, compact && styles.compact, look.container, glow, style]}
     >
-      {icon !== undefined ? <View style={styles.icon}>{icon}</View> : null}
+      {/* Recolored here: on a screen with a cover theme the caller only knows the app theme's colors. */}
+      {icon !== undefined ? <View style={styles.icon}>{cloneElement(icon, { color: look.label.color })}</View> : null}
       <Text style={[styles.label, variant === 'danger' && styles.labelCompact, look.label]}>{label}</Text>
     </ScaleTouchable>
   );

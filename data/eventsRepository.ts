@@ -148,9 +148,6 @@ export async function insertEvent(
       cover_theme: draft.coverTheme,
       ...(draft.type === 'spontaneous'
         ? {
-            template: draft.template ?? 'party',
-            outing: draft.outing,
-            activity: draft.activity,
             start_time: draft.startTime.trim().length > 0 ? draft.startTime.trim() : null,
             reply_by: draft.replyBy.trim().length > 0 ? draft.replyBy.trim() : null,
             spot_limit: parseSpotLimit(draft.spotLimit),

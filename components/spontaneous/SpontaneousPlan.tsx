@@ -1,6 +1,6 @@
 import Feather from '@expo/vector-icons/Feather';
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { Fragment, useState, type ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
@@ -8,19 +8,24 @@ import { Button } from '@/components/Button';
 import { GuestScreen } from '@/components/guest/GuestScreen';
 import { Skeleton } from '@/components/Skeleton';
 import { DeletableRow, Eyebrow, SpCard } from '@/components/spontaneous/parts';
+import { PollCard } from '@/components/spontaneous/PollCard';
 import { useEventContent } from '@/hooks/useEventContent';
 import { useSpontaneous } from '@/hooks/useSpontaneous';
 import { useTheme } from '@/hooks/useTheme';
 import type { AppEvent } from '@/types/event';
-import type { PlanItem, SpontaneousContent } from '@/types/spontaneous';
+import type { PlanItem, PlanItemKind, SpontaneousContent } from '@/types/spontaneous';
 import { haptics } from '@/utils/haptics';
 import { openInMaps } from '@/utils/maps';
-import { templateMeta } from '@/utils/spontaneous';
+import { PLAN_KINDS, TEMPLATES, visiblePlanKinds } from '@/utils/spontaneous';
 import { themeRadius } from '@/utils/themeTokens';
 
+const TOOL_ICON = { bring: 'shopping-bag', song: 'music', wine: 'star' } as const;
+
 /**
- * Detalii for a spontaneous event: the template's tool (song queue, who
- * brings what, wine sheet), then where it is.
+ * Detalii for a spontaneous event: whatever the organizer put in it (who
+ * brings what, song queue, wine sheet, votes), the "add" chips, then where it
+ * is. A list reaches the guests once it has its first item, so there is no
+ * on/off switch stored anywhere.
  */
 export function SpontaneousPlan({ event, owner }: { event: AppEvent; owner: boolean }) {
   const { t } = useTranslation();
@@ -28,9 +33,13 @@ export function SpontaneousPlan({ event, owner }: { event: AppEvent; owner: bool
   const spontaneous = useSpontaneous(event.id);
   const { content: details } = useEventContent(event.id);
   const { content } = spontaneous;
-  const template = event.template ?? 'party';
-  const kind = templateMeta(event.template).planKind;
-  const items = useMemo(() => (content?.planItems ?? []).filter((item) => item.kind === kind), [content, kind]);
+  const template = event.template ?? 'custom';
+  /** Lists the organizer just opened; still empty, so only they see them. */
+  const [opened, setOpened] = useState<PlanItemKind[]>([]);
+  const filled = visiblePlanKinds(event.template, content?.planItems ?? []);
+  const kinds = PLAN_KINDS.filter((kind) => filled.includes(kind) || opened.includes(kind));
+
+  const ownKind = event.template === null ? null : TEMPLATES[event.template].planKind;
 
   const venue = details?.venue;
   const placeName = venue !== undefined && venue.name.trim().length > 0 ? venue.name : event.location;
@@ -49,13 +58,48 @@ export function SpontaneousPlan({ event, owner }: { event: AppEvent; owner: bool
           <Skeleton height={18} width="65%" radius={4} />
           <Skeleton height={18} width="72%" radius={4} />
         </SpCard>
-      ) : kind === 'song' ? (
-        <SongQueue items={items} owner={owner} hook={spontaneous} />
-      ) : kind === 'bring' ? (
-        <BringList items={items} owner={owner} hook={spontaneous} />
-      ) : kind === 'wine' ? (
-        <WineSheet items={items} owner={owner} hook={spontaneous} content={content} />
-      ) : null}
+      ) : (
+        <>
+          {kinds.map((kind) => {
+            const items = content.planItems.filter((item) => item.kind === kind);
+            return (
+              <Fragment key={kind}>
+                {/* An older template's own list is already named by the page title. */}
+                {kind === ownKind ? null : <Eyebrow>{t(`spontaneous.tools.${kind}`)}</Eyebrow>}
+                {kind === 'song' ? (
+                  <SongQueue items={items} owner={owner} hook={spontaneous} />
+                ) : kind === 'bring' ? (
+                  <BringList items={items} owner={owner} hook={spontaneous} />
+                ) : (
+                  <WineSheet items={items} owner={owner} hook={spontaneous} content={content} />
+                )}
+              </Fragment>
+            );
+          })}
+          {content.polls.map((poll) => (
+            <PollCard key={poll.id} poll={poll} owner={owner} hook={spontaneous} />
+          ))}
+          {owner ? (
+            <>
+              <Eyebrow>{t('spontaneous.tools.addTitle')}</Eyebrow>
+              <View style={styles.tools}>
+                <ToolChip icon="bar-chart-2" label={t('spontaneous.tools.poll')} onPress={() => router.push(`/poll/${event.id}`)} />
+                {PLAN_KINDS.filter((kind) => !kinds.includes(kind)).map((kind) => (
+                  <ToolChip
+                    key={kind}
+                    icon={TOOL_ICON[kind]}
+                    label={t(`spontaneous.tools.${kind}`)}
+                    onPress={() => setOpened((current) => [...current, kind])}
+                  />
+                ))}
+                {content.bill === null ? (
+                  <ToolChip icon="credit-card" label={t('spontaneous.tools.bill')} onPress={() => router.push(`/bill/${event.id}`)} />
+                ) : null}
+              </View>
+            </>
+          ) : null}
+        </>
+      )}
 
       <Eyebrow>{t('spontaneous.plan.logistics')}</Eyebrow>
       <SpCard>
@@ -100,6 +144,24 @@ export function SpontaneousPlan({ event, owner }: { event: AppEvent; owner: bool
 }
 
 type Hook = ReturnType<typeof useSpontaneous>;
+
+function ToolChip({ icon, label, onPress }: { icon: ComponentProps<typeof Feather>['name']; label: string; onPress: () => void }) {
+  const { tokens } = useTheme();
+  return (
+    <TouchableOpacity
+      onPress={() => {
+        haptics.tap();
+        onPress();
+      }}
+      activeOpacity={0.8}
+      accessibilityRole="button"
+      style={[styles.tool, { backgroundColor: tokens.surface, borderColor: tokens.border }]}
+    >
+      <Feather name={icon} size={16} color={tokens.accentText} />
+      <Text style={[styles.toolText, { color: tokens.textPrimary }]}>{label}</Text>
+    </TouchableOpacity>
+  );
+}
 
 /** One-line input + "+" button; resolves after the insert so the field clears only on success. */
 function AddRow({
@@ -385,6 +447,24 @@ const styles = StyleSheet.create({
   sub: {
     fontSize: 13,
     lineHeight: 18,
+  },
+  tools: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  tool: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    minHeight: 44,
+    borderWidth: 1,
+    borderRadius: themeRadius.pill,
+    paddingHorizontal: 14,
+  },
+  toolText: {
+    fontSize: 14,
+    fontWeight: '600',
   },
   listCard: {
     paddingVertical: 4,

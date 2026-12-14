@@ -75,7 +75,7 @@ function mapPlanItem(row: PlanItemRow): PlanItem {
 
 export async function loadSpontaneous(eventId: string): Promise<SpontaneousContent> {
   const [pollResult, itemsResult, billResult, attendeesResult] = await Promise.all([
-    supabase.from('event_polls').select('id, event_id, question, options').eq('event_id', eventId).maybeSingle(),
+    supabase.from('event_polls').select('id, event_id, question, options').eq('event_id', eventId).order('created_at'),
     supabase.from('plan_items').select('*').eq('event_id', eventId).order('sort_order').order('created_at'),
     supabase.from('bill_splits').select('*').eq('event_id', eventId).maybeSingle(),
     supabase.rpc('get_event_attendees', { p_event_id: eventId }),
@@ -85,23 +85,21 @@ export async function loadSpontaneous(eventId: string): Promise<SpontaneousConte
   if (billResult.error) throw billResult.error;
   if (attendeesResult.error) throw attendeesResult.error;
 
-  const pollRow = pollResult.data as PollRow | null;
-  const poll: EventPoll | null =
-    pollRow === null
-      ? null
-      : {
-          id: pollRow.id,
-          eventId: pollRow.event_id,
-          question: pollRow.question,
-          options: Array.isArray(pollRow.options) ? pollRow.options : [],
-        };
+  const polls = (pollResult.data as PollRow[]).map(
+    (row): EventPoll => ({
+      id: row.id,
+      eventId: row.event_id,
+      question: row.question,
+      options: Array.isArray(row.options) ? row.options : [],
+    }),
+  );
   const planItems = (itemsResult.data as PlanItemRow[]).map(mapPlanItem);
   const itemIds = planItems.map((item) => item.id);
 
   // Needs the poll/item ids, so after the first batch.
   const [votesResult, itemVotesResult, ratingsResult] = await Promise.all([
-    poll !== null
-      ? supabase.from('event_poll_votes').select('user_id, option_id').eq('poll_id', poll.id)
+    polls.length > 0
+      ? supabase.from('event_poll_votes').select('poll_id, user_id, option_id').in('poll_id', polls.map((poll) => poll.id))
       : Promise.resolve({ data: [], error: null }),
     itemIds.length > 0
       ? supabase.from('plan_item_votes').select('item_id, user_id').in('item_id', itemIds)
@@ -117,9 +115,9 @@ export async function loadSpontaneous(eventId: string): Promise<SpontaneousConte
   const billRow = billResult.data as BillSplitRow | null;
 
   return {
-    poll,
-    pollVotes: ((votesResult.data ?? []) as { user_id: string; option_id: string }[]).map(
-      (row): PollVote => ({ userId: row.user_id, optionId: row.option_id }),
+    polls,
+    pollVotes: ((votesResult.data ?? []) as { poll_id: string; user_id: string; option_id: string }[]).map(
+      (row): PollVote => ({ pollId: row.poll_id, userId: row.user_id, optionId: row.option_id }),
     ),
     planItems,
     itemVotes: ((itemVotesResult.data ?? []) as { item_id: string; user_id: string }[]).map(
@@ -156,15 +154,15 @@ export async function loadSpontaneous(eventId: string): Promise<SpontaneousConte
 // ---------------------------------------------------------------------------
 // Group vote
 // ---------------------------------------------------------------------------
-export async function savePoll(eventId: string, question: string, options: PollOption[]): Promise<void> {
+export async function savePoll({ id, eventId, question, options }: EventPoll): Promise<void> {
   const { error } = await supabase
     .from('event_polls')
-    .upsert({ event_id: eventId, question, options }, { onConflict: 'event_id' });
+    .upsert({ id, event_id: eventId, question, options });
   if (error) throw error;
 }
 
-export async function deletePoll(eventId: string): Promise<void> {
-  const { error } = await supabase.from('event_polls').delete().eq('event_id', eventId);
+export async function deletePoll(pollId: string): Promise<void> {
+  const { error } = await supabase.from('event_polls').delete().eq('id', pollId);
   if (error) throw error;
 }
 

@@ -1,5 +1,6 @@
+import Feather from "@expo/vector-icons/Feather";
 import { router } from "expo-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   KeyboardAvoidingView,
@@ -10,6 +11,8 @@ import {
   TextInput,
   TouchableOpacity,
   View,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
 } from "react-native";
 
 import { AiWriteButton } from "@/components/AiWriteButton";
@@ -17,7 +20,7 @@ import { Button } from "@/components/Button";
 import { CoverArt } from "@/components/CoverArt";
 import { DateTimeField } from "@/components/DateTimeField";
 import { EndDateField } from "@/components/EndDateField";
-import { defaultCover, EventCover } from "@/components/EventCover";
+import { defaultCover } from "@/components/EventCover";
 import { Field } from "@/components/Field";
 import { Header } from "@/components/Header";
 import { LocationField } from "@/components/LocationField";
@@ -26,7 +29,7 @@ import { Screen } from "@/components/Screen";
 import { useCancelCreate } from "@/hooks/useCancelCreate";
 import { useEventDraft } from "@/hooks/useEventDraft";
 import { useTheme } from "@/hooks/useTheme";
-import { coverThemesFor, getCoverTheme, suggestedCoverTheme } from "@/utils/coverThemes";
+import { coverThemesFor, getCoverTheme, suggestedCoverTheme, type CoverTheme } from "@/utils/coverThemes";
 import { parseIsoDate, parseTimeString, toIsoDate, toTimeString } from "@/utils/dateInput";
 import { formatEventDate, hasEndDate } from "@/utils/format";
 import { haptics } from "@/utils/haptics";
@@ -61,6 +64,10 @@ export default function ComposeInviteScreen() {
   const { tokens } = useTheme();
   const { draft, updateDraft } = useEventDraft();
   const cancel = useCancelCreate();
+  const pagerRef = useRef<ScrollView>(null);
+  /** Cover width once measured, and where the pager opens (the picked theme). */
+  const [pager, setPager] = useState<{ width: number; start: { x: number; y: number } } | null>(null);
+  const nameRef = useRef<TextInput>(null);
   const [error, setError] = useState<string | null>(null);
   const spontaneous = draft.type === "spontaneous";
   const venue = draft.type === "venue";
@@ -69,32 +76,13 @@ export default function ComposeInviteScreen() {
 
   const classic = defaultCover(draft.type ?? "other", tokens);
   const cover = getCoverTheme(draft.coverTheme) ?? classic;
-  const suggested = suggestedCoverTheme(draft.type, draft.template);
+  const suggested = suggestedCoverTheme(draft.type);
   // Only the themes that suit this type (a corporate event gets no Birthday), suggested first.
   const themes = coverThemesFor(draft.type).sort((a, b) => Number(b.id === suggested) - Number(a.id === suggested));
   const ink = cover.light ? ON_LIGHT_COVER : ON_COVER;
   const inkMuted = cover.light ? ON_LIGHT_COVER_MUTED : ON_COVER_MUTED;
 
-  // Spontaneous: the activity ("Karaoke"), else the kind of outing, else the type.
-  const chipLabel = spontaneous
-    ? draft.activity !== null && draft.activity !== "other"
-      ? t(`spontaneous.activities.${draft.activity}.name`)
-      : draft.outing !== null
-        ? t(`spontaneous.outings.${draft.outing}.name`)
-        : t("eventTypes.spontaneous.label")
-    : t(`eventTypes.${draft.type ?? "other"}.label`);
-  const namePlaceholder =
-    spontaneous && draft.template !== null
-      ? t(`spontaneous.templates.${draft.template}.namePlaceholder`)
-      : venue
-        ? t("venue.wizard.namePlaceholder")
-        : t("createWizard.namePlaceholder");
-  const messagePlaceholder =
-    spontaneous && draft.template !== null
-      ? t(`spontaneous.templates.${draft.template}.messagePlaceholder`)
-      : venue
-        ? t("venue.wizard.messagePlaceholder")
-        : t("createWizard.welcomeMessagePlaceholder");
+  const chipLabel = t(`eventTypes.${draft.type ?? "other"}.label`);
   const when = [
     draft.date.trim().length > 0 ? formatEventDate(draft.date) : "",
     (spontaneous || venue) && draft.startTime.trim().length > 0 ? draft.startTime : "",
@@ -102,9 +90,25 @@ export default function ComposeInviteScreen() {
     .filter((part) => part.length > 0)
     .join(" · ");
 
-  const pickTheme = (id: string | null) => {
+  // Classic first, then the type's themes. The scroll position is what picks one, arrows included.
+  const covers = [classic, ...themes];
+  const themeIndex = Math.max(0, covers.findIndex((theme) => theme.id === draft.coverTheme));
+
+  // Screen readers only: the arrows say which theme they lead to.
+  const themeName = (theme: CoverTheme | undefined) =>
+    theme === undefined || theme.id === classic.id ? t("coverTheme.classic") : t(`coverTheme.names.${theme.id}`);
+
+  const stepTheme = (by: number) => {
+    if (pager !== null) pagerRef.current?.scrollTo({ x: (themeIndex + by) * pager.width, animated: true });
+  };
+
+  const onThemeScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    if (pager === null) return;
+    const index = Math.round(event.nativeEvent.contentOffset.x / pager.width);
+    const picked = covers[index];
+    if (picked === undefined || index === themeIndex) return;
     haptics.tap();
-    updateDraft({ coverTheme: id });
+    updateDraft({ coverTheme: index === 0 ? null : picked.id });
   };
 
   const onPickLocation = (picked: PickedLocation) => {
@@ -129,50 +133,99 @@ export default function ComposeInviteScreen() {
       <Screen
         coverTheme={draft.coverTheme}
         contentStyle={styles.content}
-        footer={<Button label={t("createWizard.continue")} disabled={!canContinue} onPress={handleContinue} />}
       >
         <Header
-          title={t("compose.title")}
+          title=""
           showBack
           onClose={cancel}
           flowTitle={t("createWizard.flowTitle")}
           stepLabel={t("createWizard.stepLabel", { ...step, name: t("compose.stepName") })}
           step={step.step}
           totalSteps={step.total}
+          // This screen sits outside the cover accent, so these are the app theme's tokens.
+          progressColor={tokens.accentFill}
         />
 
         {/* The invitation: type it right where guests will read it. */}
         <View style={[styles.card, { backgroundColor: tokens.surface, borderColor: tokens.border }, tokens.surfaceElevatedShadow ?? undefined]}>
-          <CoverArt theme={cover} style={styles.cover}>
-            <View style={styles.coverText}>
-              <View style={[styles.chip, { borderColor: inkMuted }]}>
-                <Text style={[styles.chipText, { color: ink }]}>{chipLabel}</Text>
-              </View>
-              <TextInput
-                value={draft.name}
-                onChangeText={(name) => updateDraft({ name })}
-                placeholder={namePlaceholder}
-                placeholderTextColor={inkMuted}
-                style={[styles.nameInput, { color: ink, fontFamily: tokens.displayFont }]}
-                multiline
-                maxLength={80}
-                accessibilityLabel={t("editEventForm.nameLabel")}
-              />
-              <Text style={[styles.when, { color: inkMuted }]} numberOfLines={1}>
-                {when.length > 0 ? when : t("compose.whenPlaceholder")}
-              </Text>
-              {draft.location.trim().length > 0 ? (
-                <Text style={[styles.when, { color: inkMuted }]} numberOfLines={1}>
-                  {draft.location.trim()}
-                </Text>
-              ) : null}
+          <View
+            style={styles.cover}
+            onLayout={(event) => {
+              const { width } = event.nativeEvent.layout;
+              if (width > 0 && width !== pager?.width) setPager({ width, start: { x: themeIndex * width, y: 0 } });
+            }}
+          >
+            {/* The cover's theme: swipe the cover, or use the arrows on it. */}
+            {pager !== null ? (
+              <ScrollView
+                key={pager.width}
+                ref={pagerRef}
+                horizontal
+                pagingEnabled
+                showsHorizontalScrollIndicator={false}
+                contentOffset={pager.start}
+                scrollEventThrottle={16}
+                onScroll={onThemeScroll}
+                keyboardShouldPersistTaps="handled"
+                importantForAccessibility="no-hide-descendants"
+                accessibilityElementsHidden
+                style={StyleSheet.absoluteFill}
+              >
+                {covers.map((theme) => (
+                  <CoverArt key={theme.id} theme={theme} style={{ width: pager.width }} />
+                ))}
+              </ScrollView>
+            ) : null}
+            {/* Everything but the title lets the swipe through to the covers behind. */}
+            <View pointerEvents="none" style={[styles.chip, { borderColor: inkMuted }]}>
+              <Text style={[styles.chipText, { color: ink }]}>{chipLabel}</Text>
             </View>
-          </CoverArt>
+            <View pointerEvents="box-none" style={styles.coverText}>
+              {/* A line and a pencil: typed on the cover, the bare text read as a finished title. */}
+              <TouchableOpacity
+                activeOpacity={1}
+                accessible={false}
+                onPress={() => nameRef.current?.focus()}
+                style={[styles.nameRow, { borderBottomColor: inkMuted }]}
+              >
+                <TextInput
+                  ref={nameRef}
+                  value={draft.name}
+                  onChangeText={(name) => updateDraft({ name })}
+                  placeholder={t("compose.namePlaceholder")}
+                  placeholderTextColor={inkMuted}
+                  style={[styles.nameInput, { color: ink, fontFamily: tokens.displayFont }]}
+                  multiline
+                  maxLength={80}
+                  accessibilityLabel={t("editEventForm.nameLabel")}
+                />
+                <Feather name="edit-2" size={18} color={inkMuted} />
+              </TouchableOpacity>
+              <View pointerEvents="none" style={styles.whenBox}>
+                {when.length > 0 ? (
+                  <Text style={[styles.when, { color: inkMuted }]} numberOfLines={1}>
+                    {when}
+                  </Text>
+                ) : null}
+                {draft.location.trim().length > 0 ? (
+                  <Text style={[styles.when, { color: inkMuted }]} numberOfLines={1}>
+                    {draft.location.trim()}
+                  </Text>
+                ) : null}
+              </View>
+            </View>
+            {themeIndex > 0 ? (
+              <ThemeArrow icon="chevron-left" label={`${t("compose.previousTheme")}: ${themeName(covers[themeIndex - 1])}`} light={cover.light} onPress={() => stepTheme(-1)} />
+            ) : null}
+            {themeIndex < covers.length - 1 ? (
+              <ThemeArrow icon="chevron-right" label={`${t("compose.nextTheme")}: ${themeName(covers[themeIndex + 1])}`} light={cover.light} onPress={() => stepTheme(1)} />
+            ) : null}
+          </View>
           <View style={styles.messageRow}>
             <TextInput
               value={draft.welcomeMessage}
               onChangeText={(welcomeMessage) => updateDraft({ welcomeMessage })}
-              placeholder={messagePlaceholder}
+              placeholder={t("compose.messagePlaceholder")}
               placeholderTextColor={tokens.textMuted}
               style={[styles.messageInput, { color: tokens.textPrimary }]}
               multiline
@@ -195,10 +248,6 @@ export default function ComposeInviteScreen() {
                   date: draft.date,
                   location: draft.location,
                   time: spontaneous || venue ? draft.startTime : undefined,
-                  activity:
-                    spontaneous && draft.activity !== null && draft.activity !== "other"
-                      ? t(`spontaneous.activities.${draft.activity}.name`)
-                      : undefined,
                   theme: draft.coverTheme !== null ? t(`coverTheme.names.${draft.coverTheme}`) : undefined,
                 }}
               />
@@ -206,51 +255,7 @@ export default function ComposeInviteScreen() {
           </View>
         </View>
 
-        {/* Cover themes: a strip under the invitation, Classic first. */}
-        <Text style={[styles.sectionLabel, { color: tokens.textSecondary }]}>{t("compose.themeLabel")}</Text>
-        {/* Full-bleed: scrolls out to the screen edges instead of being cut at the page padding. */}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={styles.stripScroll}
-          contentContainerStyle={styles.strip}
-        >
-          {[{ theme: classic, id: null as string | null, label: t("coverTheme.classic") }]
-            .concat(themes.map((theme) => ({ theme, id: theme.id as string | null, label: t(`coverTheme.names.${theme.id}`) })))
-            .map(({ theme, id, label }) => {
-              const selected = draft.coverTheme === id;
-              return (
-                <TouchableOpacity
-                  key={id ?? "classic"}
-                  onPress={() => pickTheme(id)}
-                  activeOpacity={0.8}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected }}
-                  accessibilityLabel={label}
-                  style={styles.thumbWrap}
-                >
-                  <View style={[styles.thumbFrame, { borderColor: selected ? tokens.textPrimary : "transparent" }]}>
-                    {id === null ? (
-                      // Classic: this type's own default, its icon on the app theme's color.
-                      <EventCover type={draft.type ?? "other"} thumbnail style={styles.thumb} />
-                    ) : (
-                      <CoverArt theme={theme} plain style={styles.thumb} />
-                    )}
-                    {id === suggested ? <View style={[styles.suggestedDot, { backgroundColor: tokens.accentFill }]} /> : null}
-                  </View>
-                  <Text
-                    style={[styles.thumbLabel, { color: selected ? tokens.textPrimary : tokens.textSecondary }]}
-                    numberOfLines={1}
-                  >
-                    {label}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-        </ScrollView>
-
         {/* What doesn't fit on the card. */}
-        <Text style={[styles.sectionLabel, { color: tokens.textSecondary }]}>{t("compose.detailsLabel")}</Text>
         <DateTimeField
           label={t("editEventForm.dateLabel")}
           mode="date"
@@ -316,8 +321,39 @@ export default function ComposeInviteScreen() {
             hint={t("spontaneous.wizard.spotLimitHint")}
           />
         ) : null}
+        <Button label={t("createWizard.continue")} disabled={!canContinue} onPress={handleContinue} />
       </Screen>
     </KeyboardAvoidingView>
+  );
+}
+
+/** See-through arrow on the cover's edge; gone at the first and last theme. */
+function ThemeArrow({
+  icon,
+  label,
+  light,
+  onPress,
+}: {
+  icon: "chevron-left" | "chevron-right";
+  label: string;
+  light: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <TouchableOpacity
+      onPress={onPress}
+      activeOpacity={0.6}
+      hitSlop={8}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={[
+        styles.arrow,
+        icon === "chevron-left" ? styles.arrowLeft : styles.arrowRight,
+        { backgroundColor: light ? "rgba(255,255,255,0.4)" : "rgba(255,255,255,0.16)" },
+      ]}
+    >
+      <Feather name={icon} size={20} color={light ? ON_LIGHT_COVER : ON_COVER} />
+    </TouchableOpacity>
   );
 }
 
@@ -335,7 +371,7 @@ const styles = StyleSheet.create({
   },
   cover: {
     minHeight: 260,
-    justifyContent: "flex-end",
+    justifyContent: "space-between",
   },
   coverText: {
     padding: spacing.lg,
@@ -343,17 +379,26 @@ const styles = StyleSheet.create({
   },
   chip: {
     alignSelf: "flex-start",
+    margin: spacing.lg,
     borderWidth: 1,
     borderRadius: themeRadius.pill,
     paddingHorizontal: 10,
     paddingVertical: 3,
-    marginBottom: 4,
   },
   chipText: {
     fontFamily: typeface.bodySemiBold,
     fontSize: 12,
   },
+  nameRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+    borderBottomWidth: 1.5,
+    paddingBottom: 4,
+    marginBottom: 4,
+  },
   nameInput: {
+    flex: 1,
     fontSize: 32,
     lineHeight: 38,
     padding: 0,
@@ -383,48 +428,24 @@ const styles = StyleSheet.create({
     fontFamily: typeface.body,
     fontSize: 12,
   },
-  sectionLabel: {
-    fontFamily: typeface.bodySemiBold,
-    fontSize: 12,
-    letterSpacing: 1.2,
-    textTransform: "uppercase",
-  },
-  stripScroll: {
-    marginHorizontal: -spacing.xl,
-    flexGrow: 0,
-  },
-  strip: {
-    gap: 10,
-    paddingHorizontal: spacing.xl,
-    // Room for the selected frame's border, which the scroll view would clip.
-    paddingVertical: 2,
-  },
-  thumbWrap: {
-    width: 68,
+  whenBox: {
     gap: 4,
-    alignItems: "center",
   },
-  thumbFrame: {
-    borderWidth: 2,
-    borderRadius: 14,
-    padding: 2,
-  },
-  thumb: {
-    width: 58,
-    height: 58,
-    borderRadius: 10,
-  },
-  suggestedDot: {
+  // Fixed from the top, clear of a title that wraps onto more lines.
+  arrow: {
     position: "absolute",
-    top: 6,
-    left: 6,
-    width: 7,
-    height: 7,
-    borderRadius: 4,
+    top: 92,
+    width: 36,
+    height: 36,
+    borderRadius: themeRadius.pill,
+    alignItems: "center",
+    justifyContent: "center",
   },
-  thumbLabel: {
-    fontFamily: typeface.bodyMedium,
-    fontSize: 11,
+  arrowLeft: {
+    left: 10,
+  },
+  arrowRight: {
+    right: 10,
   },
   error: {
     fontSize: 13,

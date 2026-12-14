@@ -883,10 +883,8 @@
     "detailsButton": "Previzualizează invitația",
     "detailsTitle": "Detaliile poveștii",
     "detailsSubtitle": "Tot ce trebuie să știe invitații tăi.",
-    "namePlaceholder": "Ana & Mihai",
     "pastDateError": "Alege data de azi sau o dată ulterioară.",
     "locationPlaceholder": "Casa Regală, Brașov",
-    "welcomeMessagePlaceholder": "Ne-ar plăcea enorm să fii alături de noi în ziua noastră specială.",
     "previewButton": "Arată bine",
     "previewTitle": "Așa o vor primi invitații",
     "previewSubtitle": "Linkul se deschide și în browser, fără să instaleze aplicația.",
@@ -1326,8 +1324,6 @@
           "Vot pe oră",
           "Împărțirea costului"
         ],
-        "namePlaceholder": "Karaoke cu Mihai",
-        "messagePlaceholder": "Am rezervat camera, microfoanele sunt pregătite, scuzele nu se acceptă. 🎤",
         "planTitle": "Coada de melodii",
         "planSub": "Votează melodiile.",
         "planCta": "Ce cântăm? Votează coada de melodii.",
@@ -1347,8 +1343,6 @@
           "Vot pe temă",
           "Împărțirea costurilor"
         ],
-        "namePlaceholder": "Housewarming la Ioana",
-        "messagePlaceholder": "M-am mutat în sfârșit! Hai să sfințim casa cu pizza, muzică și oameni faini. 🏠",
         "planTitle": "Cine ce aduce",
         "planSub": "Cine ce aduce.",
         "planCta": "Ce aduci? Alege din listă, ca să nu venim toți cu chipsuri.",
@@ -1367,8 +1361,6 @@
           "Fișă de note pentru vinuri",
           "Bilet + transport împărțit"
         ],
-        "namePlaceholder": "Degustare la Dealu Mare",
-        "messagePlaceholder": "Am rezervat crama pentru grupul nostru: 6 vinuri, platou de brânzeturi și un somelier. Locuri limitate! 🍷",
         "planTitle": "Vinurile serii",
         "planSub": "Dă note fiecărui vin.",
         "planCta": "Dă note vinurilor în timpul degustării.",
@@ -1387,8 +1379,6 @@
           "Vot",
           "Costuri comune"
         ],
-        "namePlaceholder": "Weekend la munte",
-        "messagePlaceholder": "Plecăm vineri seara, ne întoarcem duminică. Hai cu noi! 🏔️",
         "planTitle": "Echipament de luat",
         "planSub": "Cine ce aduce.",
         "planCta": "Ce iei cu tine? Alege din listă.",
@@ -1406,8 +1396,6 @@
           "Vot",
           "Nota"
         ],
-        "namePlaceholder": "Bowling joi",
-        "messagePlaceholder": "Ieșim în oraș, hai și tu! 🎳",
         "planTitle": "Planul serii",
         "planSub": "Unde și când ne vedem.",
         "planCta": "Vezi planul serii.",
@@ -1427,8 +1415,6 @@
           "Vot",
           "Nota"
         ],
-        "namePlaceholder": "Mergem la concert",
-        "messagePlaceholder": "Locurile sunt limitate, spune-mi repede dacă vii. 🎟️",
         "planTitle": "Planul",
         "planSub": "Unde și când ne vedem.",
         "planCta": "Vezi planul.",
@@ -1438,12 +1424,15 @@
           "Direct acolo"
         ],
         "billTitle": "Bilete"
+      },
+      "custom": {
+        "planTitle": "Planul",
+        "planSub": "Tot ce trebuie să știi.",
+        "planCta": "Vezi ce e în plan.",
+        "billTitle": "Nota"
       }
     },
     "wizard": {
-      "stepTemplate": "Șablon",
-      "templateTitle": "Ce fel de ieșire?",
-      "templateSubtitle": "Alegi cum se organizează. Activitatea o alegi la pasul următor.",
       "timeLabel": "Ora",
       "timePlaceholder": "Alege ora",
       "replyByLabel": "Răspunde până la",
@@ -1452,15 +1441,7 @@
       "replyByAfterDate": "Termenul de răspuns trebuie să fie înainte de eveniment.",
       "spotLimitLabel": "Limită de locuri (opțional)",
       "spotLimitPlaceholder": "Fără limită",
-      "spotLimitHint": "Persoane, cu tot cu +1.",
-      "stepActivity": "Activitate",
-      "activityTitle": "Ce faceți?",
-      "activitySubtitle": "Pentru „{{outing}}”. Adaugă unealta potrivită și alege tema.",
-      "adds": "Se adaugă",
-      "tool": "Unealtă",
-      "theme": "Temă",
-      "title": "Titlu",
-      "skip": "Sari peste"
+      "spotLimitHint": "Persoane, cu tot cu +1."
     },
     "rsvp": {
       "question": "Vii?",
@@ -1588,33 +1569,21 @@
     },
     "outings": {
       "party": {
-        "name": "Petrecere",
-        "description": "Acasă, în parc sau la cineva.",
-        "features": "Cine ce aduce · Vot · Costuri",
         "stage1": "Plan",
         "stage2": "Confirmări",
         "stage4": "Galerie"
       },
       "outing": {
-        "name": "Ieșire în oraș",
-        "description": "Restaurant, bar, karaoke, bowling.",
-        "features": "Vot · Nota",
         "stage1": "Plan",
         "stage2": "Cine vine",
         "stage4": "Galerie"
       },
       "limited": {
-        "name": "Cu locuri limitate",
-        "description": "Degustare, concert, curs, meci.",
-        "features": "Locuri maxime · Vot · Nota",
         "stage1": "Anunț",
         "stage2": "Locuri",
         "stage4": "Galerie"
       },
       "trip": {
-        "name": "Excursie",
-        "description": "O zi sau un weekend întreg.",
-        "features": "Echipament de luat · Vot · Costuri comune",
         "stage1": "Itinerariu",
         "stage2": "Bagaje",
         "stage4": "Jurnal"
@@ -1622,168 +1591,125 @@
     },
     "activities": {
       "home": {
-        "name": "Acasă",
-        "title": "Seară la mine",
         "stage": "La mine",
         "countdownUntil": "până la seara la mine",
         "countdownToday": "Diseară. La mine."
       },
       "grill": {
-        "name": "Grătar",
-        "title": "Grătar în weekend",
         "stage": "BBQ",
         "countdownUntil": "până la BBQ",
         "countdownToday": "Azi. BBQ."
       },
       "birthday": {
-        "name": "Ziua cuiva",
-        "title": "Ziua mea",
         "stage": "Celebrarea",
         "countdownUntil": "până la celebrare",
         "countdownToday": "Azi celebrăm."
       },
       "movie": {
-        "name": "Film",
-        "title": "Seară de film",
         "stage": "Movie night",
         "countdownUntil": "până la movie night",
         "countdownToday": "Diseară. Film."
       },
       "games": {
-        "name": "Jocuri",
-        "title": "Seară de jocuri",
         "stage": "Game night",
         "countdownUntil": "până la game night",
         "countdownToday": "Diseară. Game night."
       },
       "karaoke": {
-        "name": "Karaoke",
-        "title": "Karaoke vineri",
         "stage": "Karaoke night",
         "countdownUntil": "până la karaoke night",
         "countdownToday": "Diseară. Microfonul e al tău."
       },
       "bowling": {
-        "name": "Bowling",
-        "title": "Bowling joi",
         "stage": "Bowling night",
         "countdownUntil": "până la bowling",
         "countdownToday": "Azi. Bowling."
       },
       "dinner": {
-        "name": "Cină",
-        "title": "Cină în oraș",
         "stage": "Dinner",
         "countdownUntil": "până la cină",
         "countdownToday": "Diseară. Cină."
       },
       "bar": {
-        "name": "Bar",
-        "title": "Seară la bar",
         "stage": "Drinks",
         "countdownUntil": "până la drinks",
         "countdownToday": "Diseară. Drinks."
       },
       "escape": {
-        "name": "Escape room",
-        "title": "Escape room",
         "stage": "Escape",
         "countdownUntil": "până la escape",
         "countdownToday": "Azi. Escape."
       },
       "billiards": {
-        "name": "Biliard",
-        "title": "Seară de biliard",
         "stage": "Pool night",
         "countdownUntil": "până la pool night",
         "countdownToday": "Diseară. Pool."
       },
       "wine": {
-        "name": "Degustare de vin",
-        "title": "Degustare de vin",
         "stage": "Tasting",
         "countdownUntil": "până la tasting",
         "countdownToday": "Azi. Tasting."
       },
       "concert": {
-        "name": "Concert",
-        "title": "Mergem la concert",
         "stage": "Live",
         "countdownUntil": "până la live",
         "countdownToday": "Azi. Live."
       },
       "workshop": {
-        "name": "Curs sau atelier",
-        "title": "Atelier",
         "stage": "Workshop",
         "countdownUntil": "până la workshop",
         "countdownToday": "Azi. Workshop."
       },
       "match": {
-        "name": "Meci",
-        "title": "Mergem la meci",
         "stage": "Matchday",
         "countdownUntil": "până la matchday",
         "countdownToday": "Azi e matchday."
       },
       "theatre": {
-        "name": "Teatru",
-        "title": "Seară la teatru",
         "stage": "Showtime",
         "countdownUntil": "până la showtime",
         "countdownToday": "Diseară. Showtime."
       },
       "mountain": {
-        "name": "Munte",
-        "title": "Weekend la munte",
         "stage": "Mountain mode",
         "countdownUntil": "până la munte",
         "countdownToday": "Azi. Munte."
       },
       "sea": {
-        "name": "Mare",
-        "title": "Weekend la mare",
         "stage": "Beach mode",
         "countdownUntil": "până la mare",
         "countdownToday": "Azi. Mare."
       },
       "citybreak": {
-        "name": "City break",
-        "title": "City break",
         "stage": "City break",
         "countdownUntil": "până la plecare",
         "countdownToday": "Azi. Plecăm."
       },
       "camping": {
-        "name": "Camping",
-        "title": "Camping",
         "stage": "Off-grid",
         "countdownUntil": "până ieșim din rețea",
         "countdownToday": "Azi. Off-grid."
       },
       "other": {
-        "name": "Altceva",
-        "title": "",
         "stage": "Ziua X",
         "countdownUntil": "până la ziua X",
         "countdownToday": "Azi e ziua X."
       }
     },
     "tools": {
-      "song": "Coadă de melodii cu vot",
+      "addTitle": "Adaugă în plan",
+      "poll": "Vot",
+      "song": "Melodii cu vot",
       "bring": "Cine ce aduce",
-      "wine": "Fișă de note pentru vinuri",
-      "gear": "Echipament de luat",
-      "none": "Vot și nota de plată"
+      "wine": "Degustare cu note",
+      "bill": "Împarte nota"
     }
   },
   "venue": {
     "wizard": {
       "stepSetup": "Locuri",
       "setupTitle": "Locuri și rezervări",
-      "setupSubtitle": "Zonele în care se poate rezerva, orele de sosire și intrarea.",
-      "namePlaceholder": "Seară de karaoke",
-      "messagePlaceholder": "Cea mai mare seară de karaoke din Centrul Vechi: 2 scene, 4.000 de melodii și DJ între ele. Rezervă-ți masa din timp! 🎤"
+      "setupSubtitle": "Zonele în care se poate rezerva, orele de sosire și intrarea."
     },
     "setup": {
       "zonesTitle": "Zone",
@@ -2047,11 +1973,11 @@
     "classic": "Clasic"
   },
   "compose": {
-    "title": "Invitația ta",
+    "namePlaceholder": "Scrie titlul",
+    "messagePlaceholder": "Scrie un mesaj pentru invitați (opțional)",
     "stepName": "Invitația",
-    "whenPlaceholder": "Alege data mai jos",
-    "themeLabel": "Temă",
-    "detailsLabel": "Detalii"
+    "previousTheme": "Tema anterioară",
+    "nextTheme": "Tema următoare"
   },
   "editGuest": {
     "title": "Editează invitatul",

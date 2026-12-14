@@ -29,6 +29,17 @@ export function agencyForNewEvent(type: EventTypeId | null, space: SpaceId, agen
   return type === 'venue' || space === 'planner' ? agency : null;
 }
 
+/**
+ * The wizard's first step. Memorial is no longer offered, but existing ones keep working.
+ * Personal's "Something else" is an outing; a planner's is the classic event, with menu,
+ * seating and fund. Venue nights start from the venue's own space, which skips this step.
+ */
+export function typesForSpace(space: SpaceId): readonly EventTypeId[] {
+  return space === 'planner'
+    ? ['wedding', 'baptism', 'birthday', 'cause', 'corporate', 'other']
+    : ['wedding', 'baptism', 'birthday', 'cause', 'spontaneous'];
+}
+
 /** Business by default once there is one, unless Personal was picked. */
 export function resolveSpace(saved: string | null, agency: Pick<Agency, 'kind'> | null): SpaceId {
   return agency === null || saved === 'personal' ? 'personal' : agency.kind;

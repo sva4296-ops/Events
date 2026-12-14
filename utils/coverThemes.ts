@@ -1,4 +1,4 @@
-import type { EventTypeId, SpontaneousTemplate } from '@/types/event';
+import type { EventTypeId } from '@/types/event';
 import type { ThemeTokens } from '@/utils/themeTokens';
 
 /**
@@ -155,22 +155,7 @@ export function coverThemesFor(type: EventTypeId | null): CoverTheme[] {
 }
 
 /** The theme that fits the category, shown first and marked "suggested". */
-export function suggestedCoverTheme(type: EventTypeId | null, template: SpontaneousTemplate | null): string {
-  if (type === 'spontaneous') {
-    switch (template) {
-      case 'karaoke':
-        return 'karaoke';
-      case 'tasting':
-      case 'limited':
-        return 'degustare';
-      case 'trip':
-        return 'aurora';
-      case 'outing':
-        return 'neon';
-      default:
-        return 'petrecere';
-    }
-  }
+export function suggestedCoverTheme(type: EventTypeId | null): string {
   return THEMES_BY_TYPE[type ?? 'other'][0]!;
 }
 

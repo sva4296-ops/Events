@@ -10,18 +10,20 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { showActionSheet } from '@/components/ActionSheet';
 import { useSpace } from '@/hooks/useSpace';
 import { useTheme } from '@/hooks/useTheme';
+import { bannerGradient } from '@/utils/color';
 import { haptics } from '@/utils/haptics';
 import { SPACE_STYLE } from '@/utils/spaces';
 import { spacing } from '@/utils/theme';
 import { themeRadius, typeface, typography } from '@/utils/themeTokens';
 
-/** Home's banner, up under the status bar, in the current space's colors: switcher, avatar, small line and title. */
-export function SpaceHeader({ overline, title, avatar }: { overline: string; title: string; avatar: ReactNode }) {
+/** Home's banner, up under the status bar, in the app theme's color: switcher, avatar or bell, small line and title. */
+export function SpaceHeader({ overline, title, right }: { overline: string; title: string; right: ReactNode }) {
   const { t } = useTranslation();
   const { tokens } = useTheme();
   const insets = useSafeAreaInsets();
   const focused = useIsFocused();
   const { space, agency, setSpace } = useSpace();
+  const gradient = bannerGradient(tokens, space === 'personal' ? 'personal' : 'business');
 
   const name = space === 'personal' || agency === null ? t('spaces.personal') : agency.companyName;
 
@@ -50,7 +52,7 @@ export function SpaceHeader({ overline, title, avatar }: { overline: string; tit
 
   return (
     <LinearGradient
-      colors={SPACE_STYLE[space].gradient}
+      colors={gradient}
       start={{ x: 0.1, y: 0 }}
       end={{ x: 0.9, y: 1 }}
       style={[styles.banner, { paddingTop: insets.top + 6 }]}
@@ -67,14 +69,14 @@ export function SpaceHeader({ overline, title, avatar }: { overline: string; tit
           style={styles.pill}
         >
           <View style={styles.pillIcon}>
-            <Feather name={SPACE_STYLE[space].icon} size={17} color={SPACE_STYLE[space].accent} />
+            <Feather name={SPACE_STYLE[space].icon} size={17} color={gradient[1]} />
           </View>
           <Text style={styles.pillText} numberOfLines={1}>
             {name}
           </Text>
           <Feather name="chevron-down" size={16} color="#FFFFFF" />
         </TouchableOpacity>
-        {avatar}
+        {right}
       </View>
       <View>
         <Text style={styles.overline}>{overline}</Text>

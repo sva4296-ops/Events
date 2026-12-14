@@ -3,7 +3,7 @@ import type { Agency, AgencyKind, AppEvent, EventTypeId } from '@/types/event';
 /** Personal, or the account's business: a venue or a planner (only one company per account). */
 export type SpaceId = 'personal' | AgencyKind;
 
-/** `accent` tints the icon on its white circle; the gradients carry white text. */
+/** Icons everywhere; the fixed colors only where a space is introduced (app/choose-space.tsx). Home's banner follows the theme (utils/color.ts). */
 export const SPACE_STYLE = {
   personal: { icon: 'user', gradient: ['#1A1A2E', '#3D2E66'], accent: '#6B4FB8' },
   venue: { icon: 'coffee', gradient: ['#4A1640', '#E8457A'], accent: '#D6336C' },

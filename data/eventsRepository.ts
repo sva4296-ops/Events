@@ -38,6 +38,7 @@ function mapGuestRow(row: EventGuestRow): Guest {
     bookingTime: row.booking_time ?? null,
     bookingCode: row.booking_code ?? null,
     checkedInAt: row.checked_in_at ?? null,
+    invitedAt: row.invited_at,
   };
 }
 

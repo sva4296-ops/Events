@@ -23,7 +23,6 @@
   },
   "home": {
     "tagline": "More than an invitation — the whole story.",
-    "yourEvents": "My events",
     "yourEventsHint": "Events you host.",
     "myInvitations": "My invitations",
     "myInvitationsHint": "Events you were invited to.",
@@ -45,14 +44,11 @@
     "pendingCount": "pending",
     "respond": "Respond",
     "coOrganizer": "Co-organizer",
-    "tabInvited": "Invited",
     "tabAll": "All",
     "unreadMessages_one": "{{count}} new message",
     "unreadMessages_other": "{{count}} new messages",
     "dashboard": {
       "next": "Up next",
-      "upNext": "Coming up",
-      "finished": "Finished",
       "seeAll": "All",
       "daysShort_one": "day",
       "daysShort_other": "days",
@@ -61,6 +57,27 @@
       "sendInvites": "Send invitations",
       "today": "Today",
       "noDate": "No date"
+    },
+    "nextEvents": "Next events",
+    "noFinished": "No finished events yet.",
+    "tabs": {
+      "events": "Events",
+      "invitations": "Invitations"
+    },
+    "activity": {
+      "title": "What happened",
+      "booked": "{{name}} booked {{event}}",
+      "cancelled": "{{name}}'s booking for {{event}} was cancelled",
+      "subscribed": "{{name}} subscribed",
+      "someone": "A customer",
+      "newA11y": "Notifications, something new",
+      "settings": "Notification settings",
+      "emptyVenue": "New bookings, cancellations and subscribers show up here.",
+      "confirmed": "{{name}} is coming to {{event}}",
+      "maybe": "{{name}} might come to {{event}}",
+      "declined": "{{name}} can't make it to {{event}}",
+      "invited": "You're invited to {{event}}",
+      "empty": "Guests' answers and invitations you receive show up here."
     }
   },
   "auth": {
@@ -437,7 +454,7 @@
     "groupEvents": "Events and plans",
     "groupHelp": "Help",
     "terms": "Terms and privacy",
-    "version": "Version {{version}}",
+    "version": "Version",
     "deleteAccount": "Delete account",
     "deleteAccountTitle": "Permanently delete your account?",
     "deleteAccountMessage": "This deletes your account, every event you organized (guests, moments, photos, fund, chat) and your replies, messages and photos in other people's events. This can't be undone.",
@@ -984,7 +1001,8 @@
     "close": "Close"
   },
   "guestTabs": {
-    "home": "Home",
+    "story": "Story",
+    "overview": "Details",
     "details": "Plan",
     "fund": "Fund",
     "guests": "Guests",
@@ -1214,7 +1232,7 @@
       "moment": {
         "title": "Post the first moment",
         "hint": "A photo and a few words for your guests.",
-        "tip": "Tap here to post a moment. Guests see it on Home and can react."
+        "tip": "Tap here to post a moment. Guests see it on the event page and can react."
       },
       "menu": {
         "title": "Create the menu",
@@ -1760,7 +1778,8 @@
       "empty": "No bookings yet. Send the link to your customers.",
       "noMatch": "Nothing found.",
       "checkIn": "Check in",
-      "inside": "In"
+      "inside": "In",
+      "doorLater": "Check-in opens on the day."
     },
     "send": {
       "title": "Send to customers",
@@ -1850,7 +1869,48 @@
       "removeTitle": "Remove this subscriber?",
       "removeBody": "{{name}} won't get your invitations anymore. The consent proof notes that you removed them. Use this when someone asks you to stop messaging them.",
       "removeA11y": "Remove {{name}} from the list",
-      "firstAt": "First subscribed at {{event}}"
+      "firstAt": "First subscribed at {{event}}",
+      "search": "Search by name or phone",
+      "active": "Subscribed",
+      "left": "Left",
+      "leftOn": "Left on {{date}}",
+      "noLeft": "Nobody has left.",
+      "noMatch": "Nothing found.",
+      "proofTitle": "Consent proof",
+      "proofText": "Text they accepted",
+      "proofNoText": "The text wasn't saved with this consent.",
+      "proofA11y": "Consent proof for {{name}}"
+    },
+    "add": {
+      "phoneTitle": "Phone booking",
+      "phoneSub": "For customers who call or ask at the bar.",
+      "walkInTitle": "Walk-in",
+      "walkInSub": "Came straight to the door. Saved as arrived.",
+      "name": "Customer name",
+      "nameOptional": "Name (optional)",
+      "namePlaceholder": "e.g. Andrei Popa",
+      "phone": "Phone",
+      "phoneShort": "Booking",
+      "walkInShort": "Walk-in",
+      "save": "Save booking",
+      "walkInSave": "They're in",
+      "saving": "Saving…",
+      "noName": "Walk-in",
+      "noZones": "Add the venue's areas first.",
+      "note": "Saving doesn't subscribe them to invitations. They do that themselves with the table code.",
+      "alreadyTitle": "Already booked",
+      "alreadyBody": "There's a booking with this number for this night. You'll find it in the list."
+    },
+    "cancelBooking": {
+      "action": "Cancel booking",
+      "call": "Call",
+      "title": "Cancel this booking?",
+      "bodyPush": "{{name}} gets a notification and the spots are freed.",
+      "bodyCall": "The spots are freed. {{name}} has no account in the app and gets no message, so let them know yourself.",
+      "keep": "No",
+      "confirm": "Yes, cancel",
+      "busy": "Cancelling…",
+      "options": "Options for {{name}}"
     }
   },
   "coverTheme": {
@@ -1965,14 +2025,13 @@
   "endDate": {
     "openEnded": "No end date (you close it)",
     "label": "Ends on",
-    "hint": "Until then guests see everything; afterwards only Home and the Album.",
+    "hint": "Until then guests see everything; afterwards only the event page and the Album.",
     "closeButton": "Close event",
-    "closeHint": "Guests will only see Home and the Album.",
+    "closeHint": "Guests will only see the event page and the Album.",
     "closeTitle": "Close this event?",
-    "closeBody": "“{{name}}” becomes an archive: only Home and the Album stay, and the chat is cleared tomorrow."
+    "closeBody": "“{{name}}” becomes an archive: only the event page and the Album stay, and the chat is cleared tomorrow."
   },
   "spaces": {
-    "nextNight": "Next night: {{day}}",
     "title": "Your spaces",
     "personal": "Personal",
     "switchA11y": "{{name}} space. Switch space",
@@ -1982,9 +2041,8 @@
     "chooseTitle": "What will you use PovesteaNoastra for?",
     "chooseSubtitle": "Pick what to start with.",
     "chooseFoot": "One account. You can add your business later too.",
-    "bookedNext": "spots booked for the next night",
-    "subscribers": "subscribers",
-    "inviteSubscribers": "Invite your subscribers",
+    "bookedNext": "Spots booked for the next night",
+    "subscribers": "Customers who agreed",
     "activeEvents": "active events",
     "managedGuests": "guests managed",
     "venueEmptyHeadline": "Set up your first night",
@@ -1994,6 +2052,34 @@
     "kind": "Business type",
     "business": "Business",
     "addBusiness": "Add a business account",
-    "businessHint": "venue, restaurant, event agency"
+    "businessHint": "venue, restaurant, event agency",
+    "tonight": "Tonight",
+    "arrived": "arrived",
+    "checkIn": "Check-in",
+    "quickNew": "New night",
+    "quickInvite": "Invite",
+    "quickBooking": "Booking",
+    "quickQr": "QR code",
+    "weekBookings": "Bookings in the last 7 days",
+    "showUp": "Booked guests who came",
+    "newInWeek": "+{{count}} in 7 days",
+    "nextNights": "Next nights",
+    "nightsNext": "Upcoming",
+    "nightsPast": "Past",
+    "nightsPastEmpty": "No finished nights yet.",
+    "companyDetails": "Company details",
+    "waitingA11y": "{{count}} still to arrive",
+    "cameOf": "{{came}} of {{booked}} came",
+    "bookedPeople": "people booked: {{count}}",
+    "spotsOf": "{{booked}}/{{capacity}} spots",
+    "notInvited": "invitation not sent",
+    "tabs": {
+      "home": "Home",
+      "nights": "Nights",
+      "bookings": "Bookings",
+      "clients": "Customers",
+      "more": "More"
+    },
+    "nextNight": "Next night: {{day}}"
   }
 }

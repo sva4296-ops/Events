@@ -69,6 +69,8 @@ export interface Guest {
   bookingTime: string | null;
   bookingCode: string | null;
   checkedInAt: string | null;
+  /** When the row was created. Equal to respondedAt for a booking made without an invitation. */
+  invitedAt: string;
   /** Personal link token for the web RSVP page (https://events-web-henna.vercel.app/i/<token>, see INVITE_SITE_URL). */
   inviteToken: string;
 }

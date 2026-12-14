@@ -23,7 +23,6 @@
   },
   "home": {
     "tagline": "Mai mult decât o invitație — întreaga poveste.",
-    "yourEvents": "Evenimentele mele",
     "yourEventsHint": "Evenimente pe care le găzduiești.",
     "myInvitations": "Invitațiile mele",
     "myInvitationsHint": "Evenimente la care ai fost invitat.",
@@ -46,15 +45,12 @@
     "pendingCount": "în așteptare",
     "respond": "Răspunde",
     "coOrganizer": "Co-organizator",
-    "tabInvited": "Invitate",
     "tabAll": "Toate",
     "unreadMessages_one": "{{count}} mesaj nou",
     "unreadMessages_few": "{{count}} mesaje noi",
     "unreadMessages_other": "{{count}} mesaje noi",
     "dashboard": {
       "next": "Următorul",
-      "upNext": "Urmează",
-      "finished": "Încheiate",
       "seeAll": "Toate",
       "daysShort_one": "zi",
       "daysShort_few": "zile",
@@ -64,6 +60,27 @@
       "sendInvites": "Trimite invitațiile",
       "today": "Azi",
       "noDate": "Fără dată"
+    },
+    "nextEvents": "Următoarele evenimente",
+    "noFinished": "Niciun eveniment încheiat încă.",
+    "tabs": {
+      "events": "Evenimente",
+      "invitations": "Invitații"
+    },
+    "activity": {
+      "title": "Ce s-a întâmplat",
+      "booked": "{{name}} a rezervat la {{event}}",
+      "cancelled": "Rezervarea lui {{name}} la {{event}} a fost anulată",
+      "subscribed": "{{name}} s-a abonat",
+      "someone": "Un client",
+      "newA11y": "Notificări, ai noutăți",
+      "settings": "Setări notificări",
+      "emptyVenue": "Aici apar rezervările, anulările și abonații noi.",
+      "confirmed": "{{name}} vine la {{event}}",
+      "maybe": "{{name}} poate vine la {{event}}",
+      "declined": "{{name}} nu poate ajunge la {{event}}",
+      "invited": "Ai fost invitat la {{event}}",
+      "empty": "Aici apar răspunsurile invitaților și invitațiile primite."
     }
   },
   "auth": {
@@ -463,7 +480,7 @@
     "groupEvents": "Evenimente și planuri",
     "groupHelp": "Ajutor",
     "terms": "Termeni și confidențialitate",
-    "version": "Versiunea {{version}}",
+    "version": "Versiune",
     "deleteAccount": "Șterge contul",
     "deleteAccountTitle": "Ștergi contul definitiv?",
     "deleteAccountMessage": "Se șterg contul tău, toate evenimentele pe care le-ai organizat (invitați, momente, poze, fond, chat) și răspunsurile, mesajele și pozele tale din evenimentele altora. Acțiunea nu poate fi anulată.",
@@ -1015,7 +1032,8 @@
     "close": "Închide"
   },
   "guestTabs": {
-    "home": "Acasă",
+    "story": "Povestea",
+    "overview": "Detalii",
     "details": "Plan",
     "fund": "Fond",
     "guests": "Invitați",
@@ -1253,7 +1271,7 @@
       "moment": {
         "title": "Postează primul moment",
         "hint": "O poză și câteva cuvinte pentru invitați.",
-        "tip": "Apasă aici ca să postezi un moment. Invitații îl văd pe Acasă și pot reacționa."
+        "tip": "Apasă aici ca să postezi un moment. Invitații îl văd pe pagina evenimentului și pot reacționa."
       },
       "menu": {
         "title": "Creează meniul",
@@ -1809,7 +1827,8 @@
       "empty": "Încă nicio rezervare. Trimite linkul clienților.",
       "noMatch": "Nimic găsit.",
       "checkIn": "Intrare",
-      "inside": "A intrat"
+      "inside": "A intrat",
+      "doorLater": "Check-in-ul se deschide în ziua serii."
     },
     "send": {
       "title": "Trimite clienților",
@@ -1902,7 +1921,48 @@
       "removeTitle": "Scoți abonatul de pe listă?",
       "removeBody": "{{name}} nu mai primește invitații de la tine. Rămâne notat în dovezile acordului că l-ai scos tu. Folosește asta când cineva îți cere să nu-i mai scrii.",
       "removeA11y": "Scoate-l pe {{name}} de pe listă",
-      "firstAt": "Abonat prima dată la {{event}}"
+      "firstAt": "Abonat prima dată la {{event}}",
+      "search": "Caută după nume sau telefon",
+      "active": "Abonați",
+      "left": "Retrași",
+      "leftOn": "Retras pe {{date}}",
+      "noLeft": "Nimeni nu s-a retras.",
+      "noMatch": "Nimic găsit.",
+      "proofTitle": "Dovada acordului",
+      "proofText": "Textul acceptat",
+      "proofNoText": "Textul nu a fost salvat la acest acord.",
+      "proofA11y": "Dovada acordului pentru {{name}}"
+    },
+    "add": {
+      "phoneTitle": "Rezervare la telefon",
+      "phoneSub": "Pentru clienții care sună sau vin la bar.",
+      "walkInTitle": "Client fără rezervare",
+      "walkInSub": "A venit direct la ușă. Intră ca sosit.",
+      "name": "Numele clientului",
+      "nameOptional": "Nume (opțional)",
+      "namePlaceholder": "ex: Andrei Popa",
+      "phone": "Telefon",
+      "phoneShort": "Rezervare",
+      "walkInShort": "Fără rezervare",
+      "save": "Salvează rezervarea",
+      "walkInSave": "A intrat",
+      "saving": "Se salvează…",
+      "noName": "Client fără nume",
+      "noZones": "Adaugă întâi zonele localului.",
+      "note": "Salvarea nu îl abonează la invitații. Pentru asta scanează singur codul de pe masă.",
+      "alreadyTitle": "Are deja rezervare",
+      "alreadyBody": "Există o rezervare pe acest număr la seara asta. O găsești în listă."
+    },
+    "cancelBooking": {
+      "action": "Anulează rezervarea",
+      "call": "Sună",
+      "title": "Anulezi rezervarea?",
+      "bodyPush": "{{name}} primește o notificare, iar locurile se eliberează.",
+      "bodyCall": "Locurile se eliberează. {{name}} nu are cont în aplicație și nu primește niciun mesaj, așa că anunță tu.",
+      "keep": "Nu",
+      "confirm": "Da, anulează",
+      "busy": "Se anulează…",
+      "options": "Opțiuni pentru {{name}}"
     }
   },
   "coverTheme": {
@@ -2017,14 +2077,13 @@
   "endDate": {
     "openEnded": "Fără dată de final (îl închei tu)",
     "label": "Se încheie pe",
-    "hint": "Până atunci invitații au acces la tot; după, rămân doar Acasă și Albumul.",
+    "hint": "Până atunci invitații au acces la tot; după, rămân doar pagina evenimentului și Albumul.",
     "closeButton": "Încheie evenimentul",
-    "closeHint": "Invitații vor vedea doar Acasă și Albumul.",
+    "closeHint": "Invitații vor vedea doar pagina evenimentului și Albumul.",
     "closeTitle": "Închei evenimentul?",
-    "closeBody": "„{{name}}” devine arhivă: rămân doar Acasă și Albumul, iar chatul se șterge mâine."
+    "closeBody": "„{{name}}” devine arhivă: rămân doar pagina evenimentului și Albumul, iar chatul se șterge mâine."
   },
   "spaces": {
-    "nextNight": "Seara următoare: {{day}}",
     "title": "Spațiile tale",
     "personal": "Personal",
     "switchA11y": "Spațiul {{name}}. Schimbă spațiul",
@@ -2034,9 +2093,8 @@
     "chooseTitle": "Pentru ce folosești PovesteaNoastra?",
     "chooseSubtitle": "Alege cu ce începi.",
     "chooseFoot": "Un singur cont. Poți adăuga firma și mai târziu.",
-    "bookedNext": "locuri rezervate la următoarea seară",
-    "subscribers": "clienți abonați",
-    "inviteSubscribers": "Trimite invitația abonaților",
+    "bookedNext": "Locuri rezervate la seara următoare",
+    "subscribers": "Clienți cu acord",
     "activeEvents": "evenimente active",
     "managedGuests": "invitați gestionați",
     "venueEmptyHeadline": "Pregătește prima seară",
@@ -2046,6 +2104,34 @@
     "kind": "Tipul firmei",
     "business": "Business",
     "addBusiness": "Adaugă un cont business",
-    "businessHint": "local, restaurant, agenție de evenimente"
+    "businessHint": "local, restaurant, agenție de evenimente",
+    "tonight": "În seara asta",
+    "arrived": "au sosit",
+    "checkIn": "Check-in",
+    "quickNew": "Seară nouă",
+    "quickInvite": "Invitație",
+    "quickBooking": "Rezervare",
+    "quickQr": "Cod QR",
+    "weekBookings": "Rezervări în ultimele 7 zile",
+    "showUp": "Au venit din rezervați",
+    "newInWeek": "+{{count}} în 7 zile",
+    "nextNights": "Următoarele seri",
+    "nightsNext": "Următoare",
+    "nightsPast": "Trecute",
+    "nightsPastEmpty": "Nicio seară încheiată încă.",
+    "companyDetails": "Datele firmei",
+    "waitingA11y": "{{count}} de așteptat la ușă",
+    "cameOf": "au venit {{came}} din {{booked}}",
+    "bookedPeople": "persoane rezervate: {{count}}",
+    "spotsOf": "{{booked}}/{{capacity}} locuri",
+    "notInvited": "invitație netrimisă",
+    "tabs": {
+      "home": "Acasă",
+      "nights": "Seri",
+      "bookings": "Rezervări",
+      "clients": "Clienți",
+      "more": "Mai mult"
+    },
+    "nextNight": "Seara următoare: {{day}}"
   }
 }

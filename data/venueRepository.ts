@@ -122,6 +122,37 @@ export async function cancelVenueBooking(guestId: string): Promise<void> {
   if (error) throw error;
 }
 
+export interface AddVenueBookingInput {
+  name: string;
+  /** Stored digits; null for a walk-in who left none. */
+  phone: string | null;
+  partySize: number;
+  zoneId: string;
+  time: string;
+  /** Already at the door: saved as checked in. */
+  walkIn: boolean;
+}
+
+/** Venue organizer adds a booking. Raises 'zone_full' / 'already_booked'. */
+export async function addVenueBooking(eventId: string, input: AddVenueBookingInput): Promise<void> {
+  const { error } = await supabase.rpc('add_venue_booking', {
+    p_event_id: eventId,
+    p_name: input.name,
+    p_phone: input.phone,
+    p_party_size: input.partySize,
+    p_zone_id: input.zoneId,
+    p_time: input.time,
+    p_walk_in: input.walkIn,
+  });
+  if (error) throw error;
+}
+
+/** Venue organizer cancels a customer's booking; the customer gets a push if they have an account. */
+export async function cancelBookingAsVenue(guestId: string): Promise<void> {
+  const { error } = await supabase.rpc('cancel_venue_booking', { p_guest_id: guestId });
+  if (error) throw error;
+}
+
 /**
  * Venue organizer: invite subscribers to a night inside the app (pending guest
  * row + push), all of them or just userId. Returns how many were invited now.
@@ -247,6 +278,17 @@ export async function saveVenueZones(eventId: string, zones: VenueZoneInput[]): 
         : await supabase.from('venue_zones').update(row).eq('id', zone.id);
     if (error) throw error;
   }
+}
+
+/** Places per night, over all its zones (organizer's lists). */
+export async function fetchCapacities(eventIds: readonly string[]): Promise<Record<string, number>> {
+  const { data, error } = await supabase.from('venue_zones').select('event_id, capacity').in('event_id', eventIds);
+  if (error) throw error;
+  const totals: Record<string, number> = {};
+  for (const row of data as { event_id: string; capacity: number }[]) {
+    totals[row.event_id] = (totals[row.event_id] ?? 0) + row.capacity;
+  }
+  return totals;
 }
 
 /** Organizer marks a booking as arrived (or undoes it). */

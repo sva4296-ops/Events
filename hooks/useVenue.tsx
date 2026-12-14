@@ -3,13 +3,16 @@ import { useCallback, useMemo } from 'react';
 
 import { showDialog } from '@/components/ActionSheet';
 import {
+  addVenueBooking,
   bookVenue,
+  cancelBookingAsVenue,
   cancelVenueBooking,
   fetchVenueBooking,
   fetchVenueFollowers,
   saveVenueZones,
   setCheckedIn,
   setVenueFollow,
+  type AddVenueBookingInput,
   type BookVenueInput,
 } from '@/data/venueRepository';
 import { useAuth } from '@/hooks/useAuth';
@@ -22,6 +25,8 @@ function reportVenueError(error: unknown): void {
   const message = supabaseErrorMessage(error);
   if (message.includes('zone_full')) {
     showDialog({ title: i18n.t('venue.book.zoneFullTitle'), message: i18n.t('venue.book.zoneFullBody') });
+  } else if (message.includes('already_booked')) {
+    showDialog({ title: i18n.t('venue.add.alreadyTitle'), message: i18n.t('venue.add.alreadyBody') });
   } else if (message.includes('organizer_cannot_book')) {
     showDialog({ title: i18n.t('venue.book.organizerTitle') });
   } else {
@@ -67,6 +72,18 @@ export function useVenue(eventId: string, token: string | null = null) {
     onError: reportSupabaseError,
   });
 
+  const addMutation = useMutation({
+    mutationFn: (input: AddVenueBookingInput) => addVenueBooking(eventId, input),
+    onSuccess: refreshAll,
+    onError: reportVenueError,
+  });
+
+  const venueCancelMutation = useMutation({
+    mutationFn: cancelBookingAsVenue,
+    onSuccess: refreshAll,
+    onError: reportSupabaseError,
+  });
+
   const followMutation = useMutation({
     mutationFn: (vars: { agencyId: string; follow: boolean }) => setVenueFollow(vars.agencyId, vars.follow, userId ?? '', eventId),
     onSettled: () => void queryClient.invalidateQueries({ queryKey }),
@@ -75,7 +92,10 @@ export function useVenue(eventId: string, token: string | null = null) {
 
   const zonesMutation = useMutation({
     mutationFn: (zones: VenueZoneInput[]) => saveVenueZones(eventId, zones),
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey });
+      void queryClient.invalidateQueries({ queryKey: ['venueCapacities'] });
+    },
     onError: reportSupabaseError,
   });
 
@@ -92,6 +112,10 @@ export function useVenue(eventId: string, token: string | null = null) {
     book: bookMutation.mutateAsync,
     booking: bookMutation.isPending,
     cancel: cancelMutation.mutate,
+    /** Venue side: a phone booking or a walk-in, and cancelling someone's booking. */
+    addBooking: addMutation.mutateAsync,
+    adding: addMutation.isPending,
+    cancelAsVenue: venueCancelMutation.mutateAsync,
     setFollow: followMutation.mutate,
     saveZones: zonesMutation.mutateAsync,
     setCheckedIn: checkInMutation.mutate,

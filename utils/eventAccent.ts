@@ -1,3 +1,4 @@
+import { contrast, mix } from '@/utils/color';
 import { getCoverTheme } from '@/utils/coverThemes';
 import type { ThemeTokens } from '@/utils/themeTokens';
 
@@ -11,29 +12,6 @@ type AccentTokens = Pick<ThemeTokens, 'accentPrimary' | 'accentFill' | 'onAccent
 
 const DARK_INK = '#1E1A30';
 const WHITE = '#FFFFFF';
-
-function mix(a: string, b: string, t: number): string {
-  const channel = (hex: string, i: number) => parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);
-  let out = '#';
-  for (let i = 0; i < 3; i += 1) {
-    const value = Math.round(channel(a, i) * (1 - t) + channel(b, i) * t);
-    out += value.toString(16).padStart(2, '0').toUpperCase();
-  }
-  return out;
-}
-
-function luminance(hex: string): number {
-  const lin = (i: number) => {
-    const c = parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16) / 255;
-    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  };
-  return 0.2126 * lin(0) + 0.7152 * lin(1) + 0.0722 * lin(2);
-}
-
-function contrast(a: string, b: string): number {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
-  return (hi + 0.05) / (lo + 0.05);
-}
 
 /** Text on the fill: whichever of white / dark ink reads better. */
 function onFill(fill: string): string {

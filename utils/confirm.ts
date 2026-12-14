@@ -59,3 +59,19 @@ export function confirmRemoveSubscriber(name: string, onConfirm: () => void | Pr
     ],
   });
 }
+
+/** Venue owner cancels a customer's booking. `hasAccount`: they get a push; otherwise the venue has to tell them. */
+export function confirmCancelBooking(name: string, hasAccount: boolean, onConfirm: () => Promise<unknown>): void {
+  showDialog({
+    title: i18n.t('venue.cancelBooking.title'),
+    message: i18n.t(hasAccount ? 'venue.cancelBooking.bodyPush' : 'venue.cancelBooking.bodyCall', { name }),
+    buttons: [
+      { label: i18n.t('venue.cancelBooking.keep'), style: 'cancel' },
+      {
+        label: i18n.t('venue.cancelBooking.confirm'),
+        style: 'destructive',
+        onPress: () => void runWithBusy(onConfirm(), i18n.t('venue.cancelBooking.busy')).catch(() => undefined),
+      },
+    ],
+  });
+}

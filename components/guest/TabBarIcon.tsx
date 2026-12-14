@@ -24,6 +24,15 @@ export const TAB_ICONS = {
     { type: 'path', d: 'M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8' },
     { type: 'path', d: 'M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z' },
   ],
+  // An event's first tab: the logo's thread with a heart (utils/brandMark.ts MARK_PATH, scaled to 24).
+  story: [
+    { type: 'path', d: 'M1.92 14.88C5.28 14.88 9.12 16.32 12 18.72C6.24 14.4 4.8 8.64 7.68 6.24C9.6 4.56 12 5.76 12 8.16C12 5.76 14.4 4.56 16.32 6.24C19.2 8.64 17.76 14.4 12 18.72C14.88 16.32 18.72 14.88 22.08 14.88' },
+  ],
+  info: [
+    { type: 'circle', cx: 12, cy: 12, r: 10 },
+    { type: 'path', d: 'M12 16v-4' },
+    { type: 'path', d: 'M12 8h.01' },
+  ],
   plan: [
     { type: 'rect', x: 8, y: 2, width: 8, height: 4, rx: 1 },
     { type: 'path', d: 'M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2' },
@@ -74,6 +83,22 @@ export const TAB_ICONS = {
     { type: 'path', d: 'M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z' },
     { type: 'path', d: 'M5 18v2' },
     { type: 'path', d: 'M19 18v2' },
+  ],
+  // Home's bars: envelope (Invitations), calendar (Events / Nights), dots (More).
+  mail: [
+    { type: 'rect', x: 2, y: 4, width: 20, height: 16, rx: 2 },
+    { type: 'path', d: 'm22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7' },
+  ],
+  nights: [
+    { type: 'rect', x: 3, y: 4, width: 18, height: 18, rx: 2 },
+    { type: 'path', d: 'M16 2v4' },
+    { type: 'path', d: 'M8 2v4' },
+    { type: 'path', d: 'M3 10h18' },
+  ],
+  more: [
+    { type: 'circle', cx: 5, cy: 12, r: 1.5 },
+    { type: 'circle', cx: 12, cy: 12, r: 1.5 },
+    { type: 'circle', cx: 19, cy: 12, r: 1.5 },
   ],
   ticket: [
     { type: 'path', d: 'M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z' },

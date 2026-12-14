@@ -29,7 +29,7 @@ import { floatingTabBar, guest, tabBarBottomInset } from '@/utils/guestTheme';
 type ActiveTab = 'acasa' | 'detalii' | 'fond' | 'invitati' | 'chat' | 'live' | 'album';
 
 const TABS: readonly { name: string; labelKey: string; icon: TabIconId }[] = [
-  { name: 'index', labelKey: 'guestTabs.home', icon: 'home' },
+  { name: 'index', labelKey: 'guestTabs.story', icon: 'story' },
   { name: 'detalii', labelKey: 'guestTabs.details', icon: 'plan' },
   { name: 'fond', labelKey: 'guestTabs.fund', icon: 'fund' },
   { name: 'invitati', labelKey: 'guestTabs.guests', icon: 'guests' },
@@ -39,8 +39,9 @@ const TABS: readonly { name: string; labelKey: string; icon: TabIconId }[] = [
   { name: 'album', labelKey: 'guestTabs.album', icon: 'album' },
 ];
 
-/** Spontaneous events: Detalii is the Plan, Fond is the bill split. */
+/** Spontaneous events: the first tab is Details, Detalii is the Plan, Fond is the bill split. */
 const SPONTANEOUS_TAB_OVERRIDES: Record<string, { labelKey: string; icon: TabIconId }> = {
+  index: { labelKey: 'guestTabs.overview', icon: 'info' },
   detalii: { labelKey: 'guestTabs.plan', icon: 'plan' },
   fond: { labelKey: 'guestTabs.bill', icon: 'bill' },
 };

@@ -1,12 +1,9 @@
 import Feather from '@expo/vector-icons/Feather';
-import { File, Paths } from 'expo-file-system';
 import { router, useLocalSearchParams } from 'expo-router';
-import * as Sharing from 'expo-sharing';
 import { useQueryClient } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Share, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import QRCode from 'react-native-qrcode-svg';
 
 import { showDialog } from '@/components/ActionSheet';
 import { runWithBusy } from '@/components/BusyOverlay';
@@ -14,6 +11,7 @@ import { Button, buttonLabelColor } from '@/components/Button';
 import { Header } from '@/components/Header';
 import { Screen } from '@/components/Screen';
 import { Avatar } from '@/components/spontaneous/parts';
+import { TableQrCard } from '@/components/venue/TableQrCard';
 import { sendVenueInvitations } from '@/data/venueRepository';
 import { useAgency } from '@/hooks/useAgency';
 import { useEvents } from '@/hooks/useEvents';
@@ -24,7 +22,7 @@ import { haptics } from '@/utils/haptics';
 import { reportSupabaseError } from '@/utils/reportError';
 import { spacing } from '@/utils/theme';
 import { themeRadius, whatsappFill } from '@/utils/themeTokens';
-import { INVITE_SITE_URL, buildVenueMessage, sendPhoneMessage } from '@/utils/whatsappInvite';
+import { buildVenueMessage, sendPhoneMessage } from '@/utils/whatsappInvite';
 
 /**
  * Venue owner: send a venue night to customers. Two ways, same rule as the
@@ -41,8 +39,6 @@ export default function VenueSendScreen() {
   const { followers, loading } = useVenueFollowers(event?.agency_id ?? agency?.id ?? null);
   const [sent, setSent] = useState<Set<string>>(() => new Set());
   const queryClient = useQueryClient();
-  // react-native-svg's Svg ref: toDataURL hands back the QR as base64 PNG.
-  const qrRef = useRef<{ toDataURL: (callback: (base64: string) => void) => void } | null>(null);
 
   if (event === undefined || event.type !== 'venue' || !isOwner(event)) {
     return (
@@ -81,53 +77,19 @@ export default function VenueSendScreen() {
     }
   };
 
-  const shareTableQr = () => {
-    qrRef.current?.toDataURL((base64) => {
-      try {
-        const file = new File(Paths.cache, `${t('venue.tableQr.fileName')}.png`);
-        file.create({ overwrite: true });
-        file.write(base64, { encoding: 'base64' });
-        void Sharing.shareAsync(file.uri, { mimeType: 'image/png', UTI: 'public.png', dialogTitle: t('venue.tableQr.title') }).catch(
-          reportSupabaseError,
-        );
-      } catch (error) {
-        reportSupabaseError(error);
-      }
-    });
-  };
-
   return (
     <Screen coverTheme={event.coverTheme} contentStyle={styles.content}>
       <Header title={t('venue.send.title')} subtitle={t('venue.send.subtitle')} showBack />
 
       {agency !== null ? (
-        <View style={[styles.card, { backgroundColor: tokens.surface, borderColor: tokens.border }]}>
-          <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>{t('venue.tableQr.title')}</Text>
-          <Text style={[styles.cardSub, { color: tokens.textSecondary }]}>{t('venue.tableQr.sub')}</Text>
-          <View style={styles.qr}>
-            <QRCode
-              value={`${INVITE_SITE_URL}/i/${agency.followToken}`}
-              size={168}
-              quietZone={12}
-              backgroundColor="#FFFFFF"
-              color="#1E1A30"
-              getRef={(ref) => {
-                qrRef.current = ref;
-              }}
-            />
-          </View>
-          <Button
-            label={t('venue.tableQr.share')}
-            icon={<Feather name="share-2" size={18} color={buttonLabelColor('primary', tokens)} />}
-            onPress={shareTableQr}
-          />
+        <TableQrCard followToken={agency.followToken}>
           <Button
             label={t('venue.subscribers.seeAll')}
             variant="secondary"
             icon={<Feather name="users" size={18} color={buttonLabelColor('secondary', tokens)} />}
             onPress={() => router.push('/venue-subscribers')}
           />
-        </View>
+        </TableQrCard>
       ) : null}
 
       <View style={[styles.card, { backgroundColor: tokens.surface, borderColor: tokens.border }]}>
@@ -221,12 +183,6 @@ const styles = StyleSheet.create({
   cardSub: {
     fontSize: 13,
     lineHeight: 18,
-  },
-  qr: {
-    alignSelf: 'center',
-    borderRadius: 16,
-    overflow: 'hidden',
-    marginVertical: 4,
   },
   bubble: {
     borderRadius: 16,

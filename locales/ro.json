@@ -1796,6 +1796,8 @@
       "cancel": "Anulează",
       "cancelTitle": "Anulezi rezervarea?",
       "cancelBody": "Locurile tale se eliberează pentru alți clienți.",
+      "rejectedTitle": "Nu poți rezerva la această seară",
+      "rejectedBody": "Localul ți-a anulat rezervarea pentru această seară.",
       "zoneFullTitle": "Zona s-a umplut",
       "zoneFullBody": "Între timp s-au ocupat locurile. Alege altă zonă sau mai puține persoane.",
       "organizerTitle": "Ești organizatorul: nu poți rezerva la propria seară.",

@@ -95,6 +95,7 @@ export interface EventGuestRow {
   booking_time: string | null;
   booking_code: string | null;
   checked_in_at: string | null;
+  cancelled_by_venue_at?: string | null;
 }
 
 /** Row shape returned by the get_invite_preview(uuid) RPC — see

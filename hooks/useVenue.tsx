@@ -27,6 +27,8 @@ function reportVenueError(error: unknown): void {
     showDialog({ title: i18n.t('venue.book.zoneFullTitle'), message: i18n.t('venue.book.zoneFullBody') });
   } else if (message.includes('already_booked')) {
     showDialog({ title: i18n.t('venue.add.alreadyTitle'), message: i18n.t('venue.add.alreadyBody') });
+  } else if (message.includes('booking_rejected')) {
+    showDialog({ title: i18n.t('venue.book.rejectedTitle'), message: i18n.t('venue.book.rejectedBody') });
   } else if (message.includes('organizer_cannot_book')) {
     showDialog({ title: i18n.t('venue.book.organizerTitle') });
   } else {

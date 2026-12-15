@@ -1747,6 +1747,8 @@
       "cancel": "Cancel",
       "cancelTitle": "Cancel your booking?",
       "cancelBody": "Your spots go back to other customers.",
+      "rejectedTitle": "You can't book this night",
+      "rejectedBody": "The venue cancelled your booking for this night.",
       "zoneFullTitle": "That area just filled up",
       "zoneFullBody": "The spots were taken meanwhile. Pick another area or fewer people.",
       "organizerTitle": "You're the organizer: you can't book your own night.",

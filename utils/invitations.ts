@@ -23,7 +23,8 @@ export function myInvitations(
     // RLS already limits a non-organizer's event.guests to just their own
     // row, so [0] is "my" row.
     const guest = event.guests[0];
-    if (guest !== undefined) {
+    // A booking the venue cancelled is gone for the customer.
+    if (guest !== undefined && guest.cancelledByVenueAt === null) {
       invitations.push({ event, guest });
     }
   }

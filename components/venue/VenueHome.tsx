@@ -1,10 +1,10 @@
 import Feather from '@expo/vector-icons/Feather';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { RefreshControl, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 import { showDialog } from '@/components/ActionSheet';
 import { ActivityList } from '@/components/ActivityList';
@@ -58,6 +58,8 @@ function findTonight(events: readonly AppEvent[]): AppEvent | undefined {
  * Customers, More) over app/index.tsx's events. The tabs are local state, not
  * routes; /venue-bookings and /venue-subscribers stay as screens for links.
  */
+const REFRESH_COOLDOWN_MS = 10_000;
+
 export function VenueHome({
   agency,
   today,
@@ -87,6 +89,20 @@ export function VenueHome({
   const [tab, setTab] = useState<VenueTab>('home');
   const [pickedNight, setPickedNight] = useState<string | null>(null);
   const [showPast, setShowPast] = useState(false);
+  const { tokens } = useTheme();
+  const queryClient = useQueryClient();
+  const [refreshing, setRefreshing] = useState(false);
+  const lastRefresh = useRef(0);
+  // Pull down on Home: nights (with their bookings), seat counts and customers again,
+  // at most once every REFRESH_COOLDOWN_MS so repeated pulls don't hammer the server.
+  const refresh = () => {
+    if (Date.now() - lastRefresh.current < REFRESH_COOLDOWN_MS) return;
+    lastRefresh.current = Date.now();
+    setRefreshing(true);
+    Promise.all(
+      [['events'], ['venueCapacities'], ['venueFollowers']].map((queryKey) => queryClient.refetchQueries({ queryKey })),
+    ).finally(() => setRefreshing(false));
+  };
 
   const ids = events.map((event) => event.id).sort();
   const { data: capacities } = useQuery({
@@ -157,7 +173,12 @@ export function VenueHome({
         title={agency.companyName}
         right={<BellButton hasNews={hasNews} />}
       />
-      <Screen topSafeArea={false} bottomSafeArea={false} contentStyle={homeContent.home}>
+      <Screen
+        topSafeArea={false}
+        bottomSafeArea={false}
+        contentStyle={homeContent.home}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={tokens.textSecondary} />}
+      >
         {tonight !== undefined ? <TonightCard event={tonight} onPress={() => openBookings(tonight.id)} /> : null}
 
         <QuickRow>

@@ -1,6 +1,6 @@
 import { LinearGradient } from "expo-linear-gradient";
-import type { ReactNode } from "react";
-import { ScrollView, StyleSheet, View, type ViewStyle } from "react-native";
+import type { ReactElement, ReactNode } from "react";
+import { ScrollView, StyleSheet, View, type RefreshControlProps, type ViewStyle } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { AmbientBackground } from "@/components/AmbientBackground";
@@ -27,6 +27,8 @@ interface ScreenProps {
   bottomSafeArea?: boolean;
   /** False = something above this screen already clears the status bar. */
   topSafeArea?: boolean;
+  /** Pull-to-refresh, for scrolling screens. */
+  refreshControl?: ReactElement<RefreshControlProps>;
 }
 
 export function Screen({
@@ -39,6 +41,7 @@ export function Screen({
   coverTheme = null,
   bottomSafeArea = true,
   topSafeArea = true,
+  refreshControl,
 }: ScreenProps) {
   const { tokens } = useTheme();
   const Wrapper = transparent ? TransparentWrapper : LinearGradient;
@@ -59,6 +62,7 @@ export function Screen({
               contentContainerStyle={[styles.content, contentStyle]}
               keyboardShouldPersistTaps="handled"
               showsVerticalScrollIndicator={false}
+              refreshControl={refreshControl}
             >
               {children}
             </ScrollView>

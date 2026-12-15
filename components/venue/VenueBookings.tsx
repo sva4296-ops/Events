@@ -110,7 +110,21 @@ export function VenueBookings({
         title={t('venue.bookings.title')}
         back={!embedded && onPickNight === undefined}
         right={
-          editable ? <GradientAddButton label={t('venue.add.phoneTitle')} onPress={() => router.push(`/venue-add/${event.id}`)} /> : undefined
+          <View style={styles.headerActions}>
+            {!finished ? (
+              <TouchableOpacity
+                onPress={() => router.push(`/venue-setup/${event.id}`)}
+                accessibilityRole="button"
+                accessibilityLabel={t('venue.bookings.editSetup')}
+                style={[styles.headerButton, { backgroundColor: tokens.surface, borderColor: tokens.border }]}
+              >
+                <Feather name="sliders" size={19} color={tokens.textPrimary} />
+              </TouchableOpacity>
+            ) : null}
+            {editable ? (
+              <GradientAddButton icon="phone" label={t('venue.add.phoneTitle')} onPress={() => router.push(`/venue-add/${event.id}`)} />
+            ) : null}
+          </View>
         }
       />
 
@@ -290,6 +304,19 @@ export function VenueBookings({
 }
 
 const styles = StyleSheet.create({
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  headerButton: {
+    width: 44,
+    height: 44,
+    borderRadius: themeRadius.pill,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   content: {
     paddingTop: spacing.sm,
     paddingHorizontal: 20,

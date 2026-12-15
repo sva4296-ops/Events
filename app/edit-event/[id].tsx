@@ -206,7 +206,8 @@ export default function EditEventScreen() {
           }
         />
 
-        {isPrimaryOwner(event) ? (
+        {/* Venue nights belong to the venue: no co-organizers there. */}
+        {isPrimaryOwner(event) && event.type !== 'venue' ? (
           <ListGroup>
             <ListRow
               icon="users"

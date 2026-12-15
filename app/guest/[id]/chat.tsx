@@ -9,8 +9,6 @@ import {
   AppState,
   FlatList,
   Image,
-  KeyboardAvoidingView,
-  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -20,7 +18,6 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { EmptyState } from '@/components/EmptyState';
 import { LockedFeature } from '@/components/guest/LockedFeature';
 import { GuestScreen } from '@/components/guest/GuestScreen';
 import { MessageActionsBar, MessageBubble, MessageBubbleSkeleton } from '@/components/guest/MessageBubble';
@@ -34,6 +31,7 @@ import { useChatRead } from '@/hooks/useChatRead';
 import { useEventContent } from '@/hooks/useEventContent';
 import { useEvents } from '@/hooks/useEvents';
 import { useGuestEvent } from '@/hooks/useGuestEvent';
+import { useKeyboardHeight } from '@/hooks/useKeyboardHeight';
 import { usePlanGate } from '@/hooks/usePlanGate';
 import { useTheme } from '@/hooks/useTheme';
 import type { Message, SocialContent } from '@/types/guest';
@@ -173,7 +171,11 @@ export default function ChatScreen() {
   const insets = useSafeAreaInsets();
   // The composer sits just above the tab bar, closer than the
   // default page clearance (which also leaves room for scrolled content).
-  const composerClearance = { paddingBottom: tabBarBottomInset(insets.bottom) + floatingTabBar.height + gSpace.sm };
+  // The keyboard covers the tab bar, so while it's up the composer only needs to clear the keyboard itself.
+  const keyboardHeight = useKeyboardHeight();
+  const composerClearance = {
+    paddingBottom: keyboardHeight > 0 ? keyboardHeight + gSpace.sm : tabBarBottomInset(insets.bottom) + floatingTabBar.height + gSpace.sm,
+  };
 
   // Opening the chat marks it read (resets chat pushes and the tab's unread
   // dot), and so does leaving it or sending the app to the background, so
@@ -486,10 +488,7 @@ export default function ChatScreen() {
   }
 
   return (
-    <KeyboardAvoidingView
-      style={styles.fill}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-    >
+    <View style={styles.fill}>
       {/*
         GuestScreen's own scroll mode would put the composer inside the same
         ScrollView as the message list, so it scrolls away with the content
@@ -506,9 +505,7 @@ export default function ChatScreen() {
             <MessageBubbleSkeleton bubbleWidth={120} />
           </View>
         ) : content.messages.length === 0 ? (
-          <View style={styles.messagesScroll}>
-            <EmptyState message={t('chat.empty')} />
-          </View>
+          <View style={styles.messagesScroll} />
         ) : (
           <HeldIndexContext.Provider value={heldIndex}>
           <FlatList
@@ -652,7 +649,7 @@ export default function ChatScreen() {
           </TouchableOpacity>
         </View>
       </GuestScreen>
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 

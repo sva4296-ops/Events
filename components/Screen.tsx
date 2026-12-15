@@ -4,13 +4,14 @@ import { ScrollView, StyleSheet, View, type ViewStyle } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { AmbientBackground } from "@/components/AmbientBackground";
+import { useKeyboardHeight } from "@/hooks/useKeyboardHeight";
 import { EventAccentProvider, useTheme } from "@/hooks/useTheme";
 import type { Gradient } from "@/types/event";
 import { spacing } from "@/utils/theme";
 
 interface ScreenProps {
   children: ReactNode;
-  /** Fixed footer that stays below the scrollable content. */
+  /** Fixed footer that stays below the scrollable content, hidden while the keyboard is open. */
   footer?: ReactNode;
   /** Defaults to the active theme's background wash — pass an explicit
    * gradient (e.g. an event type's colors) to override it, as invite/[id].tsx does. */
@@ -42,6 +43,8 @@ export function Screen({
   const { tokens } = useTheme();
   const Wrapper = transparent ? TransparentWrapper : LinearGradient;
   const resolvedGradient = gradient ?? tokens.background;
+  // The footer hides while typing; closing the keyboard brings it back.
+  const keyboardUp = useKeyboardHeight() > 0;
 
   return (
     <Wrapper colors={resolvedGradient} style={styles.fill}>
@@ -64,7 +67,7 @@ export function Screen({
               {children}
             </View>
           )}
-          {footer !== undefined ? (
+          {footer !== undefined && !keyboardUp ? (
             <View style={styles.footer}>{footer}</View>
           ) : null}
         </SafeAreaView>

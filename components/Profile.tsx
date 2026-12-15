@@ -207,6 +207,7 @@ export function Profile({ tab = false, venueGroup }: { tab?: boolean; venueGroup
         <ListRow icon="globe" label={t('profile.language')} value={languageLabel} onPress={chooseLanguage} />
         <ListRow icon="moon" label={t('profile.theme')} value={t(`profile.themes.${themeId}`)} onPress={chooseTheme} />
         <ListRow icon="bell" label={t('profile.notifications')} onPress={() => router.push('/notifications')} />
+        <ListRow icon="bookmark" label={t('venue.mySubscriptions.title')} onPress={() => router.push('/my-venues')} />
       </ListGroup>
 
       <ListGroup title={t('profile.groupHelp')}>

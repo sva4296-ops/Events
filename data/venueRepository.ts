@@ -176,6 +176,17 @@ export async function setVenueFollow(agencyId: string, follow: boolean, userId: 
   if (error) throw error;
 }
 
+/** Venues the signed-in customer is subscribed to, by name. */
+export async function fetchMyVenueSubscriptions(): Promise<{ agencyId: string; companyName: string; subscribedAt: string }[]> {
+  const { data, error } = await supabase.rpc('my_venue_subscriptions');
+  if (error) throw error;
+  return (data as { agency_id: string; company_name: string; subscribed_at: string }[]).map((row) => ({
+    agencyId: row.agency_id,
+    companyName: row.company_name,
+    subscribedAt: row.subscribed_at,
+  }));
+}
+
 /** The venue's permanent table QR token (agencies.follow_token), anon. Null when unknown. */
 export async function resolveVenueFollowToken(token: string): Promise<{ agencyId: string; companyName: string } | null> {
   const { data, error } = await supabase.rpc('resolve_venue_follow_token', { p_token: token });

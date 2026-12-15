@@ -1006,7 +1006,6 @@
     "plan": "Plan",
     "bill": "Bill",
     "tonight": "Tonight",
-    "book": "Book",
     "ticket": "Ticket",
     "bookings": "Bookings"
   },
@@ -1745,7 +1744,7 @@
       "lineup": "Tonight's programme",
       "openNight": "Open the night's page",
       "change": "Change",
-      "cancel": "Cancel booking",
+      "cancel": "Cancel",
       "cancelTitle": "Cancel your booking?",
       "cancelBody": "Your spots go back to other customers.",
       "zoneFullTitle": "That area just filled up",
@@ -1774,8 +1773,7 @@
       "seeBookings": "See bookings",
       "send": "Send",
       "yourBooking": "Your booking",
-      "notBooked": "You don't have a booking",
-      "seeTicket": "See ticket"
+      "notBooked": "You don't have a booking"
     },
     "bookings": {
       "title": "Bookings",
@@ -1812,6 +1810,9 @@
       "sent": "Invited",
       "rule": "Direct messages only to customers who agreed. Status, story and the venue's group are fine anytime.",
       "sourceTable": "scanned the table code",
+      "invitedCount_one": "{{count}} is already invited to this night.",
+      "invitedCount_other": "{{count}} are already invited to this night.",
+      "showAll": "Show everyone not invited ({{count}})",
       "appInvite": "Send the invitation in the app to everyone",
       "appInviting": "Sending…",
       "appInviteTitle": "Invitation sent",
@@ -1823,18 +1824,26 @@
       "invites": "{{venue}} invites you",
       "tonight": "tonight",
       "alreadyBooked": "Already booked",
-      "beFirst": "Be the first to book.",
       "comingUp": "Coming up at {{venue}}",
       "bookShort": "Book",
       "bookedShort": "Booked",
       "noBookingsYet": "No bookings yet. Send the night to customers from Bookings → Send to customers.",
-      "openShort": "Open"
+      "openShort": "Open",
+      "seatsOf": "of {{total}}",
+      "full": "Full",
+      "about": "About the night",
+      "startsAt": "Starts at {{time}}",
+      "seatsLeftCount_one": "{{count}} spot left",
+      "seatsLeftCount_other": "{{count}} spots left",
+      "untilShow": "Until the show",
+      "unitDays": "days",
+      "unitHours": "hours",
+      "unitMinutes": "minutes",
+      "onNow": "The night has started"
     },
     "tabs": {
-      "yourBooking": "Your booking",
       "noTicket": "No booking yet",
-      "noTicketSub": "Book in seconds and your ticket shows up here.",
-      "editProgramme": "Edit tonight's programme"
+      "noTicketSub": "Book in seconds and your ticket shows up here."
     },
     "subscribe": {
       "subscribe": "Subscribe",
@@ -1935,6 +1944,11 @@
       "free": "Free entry",
       "booking": "Booking",
       "ticket": "Ticket"
+    },
+    "mySubscriptions": {
+      "title": "Venues you follow",
+      "empty": "You don't follow any venue. Subscribe from a night's page or by scanning the code on the table.",
+      "since": "Subscribed since {{date}}"
     }
   },
   "coverTheme": {

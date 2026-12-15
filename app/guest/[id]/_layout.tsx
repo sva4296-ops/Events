@@ -46,10 +46,9 @@ const SPONTANEOUS_TAB_OVERRIDES: Record<string, { labelKey: string; icon: TabIco
   fond: { labelKey: 'guestTabs.bill', icon: 'bill' },
 };
 
-/** Venue nights: Acasă is Tonight, Detalii is Book, Fond is the Ticket. */
+/** Venue nights: Acasă is Tonight, Fond is the Ticket (booking included); Detalii is hidden. */
 const VENUE_TAB_OVERRIDES: Record<string, { labelKey: string; icon: TabIconId }> = {
   index: { labelKey: 'guestTabs.tonight', icon: 'tonight' },
-  detalii: { labelKey: 'guestTabs.book', icon: 'book' },
   fond: { labelKey: 'guestTabs.ticket', icon: 'ticket' },
   invitati: { labelKey: 'guestTabs.bookings', icon: 'guests' },
 };
@@ -99,7 +98,7 @@ export default function GuestEventLayout() {
   if (!FUND_ENABLED && !spontaneous && !venueEvent && activeTab === 'fond') {
     return <Redirect href={`/guest/${id}`} />;
   }
-  // Book and Ticket are the customer's side; the venue runs everything from Acasă.
+  // The Ticket tab (booking included) is the customer's side; the venue runs everything from Acasă.
   if (venueEvent && owner && (activeTab === 'fond' || activeTab === 'detalii')) {
     return <Redirect href={`/guest/${id}`} />;
   }
@@ -123,16 +122,7 @@ export default function GuestEventLayout() {
   const headerActions: HeaderAction[] =
     past || !owner
       ? []
-      : activeTab === 'invitati' && venueEvent
-        ? [
-            {
-              key: 'venue-setup',
-              icon: 'sliders',
-              accessibilityLabel: t('venue.bookings.editSetup'),
-              onPress: () => router.push(`/venue-setup/${id}`),
-            },
-          ]
-        : activeTab === 'fond' && spontaneous
+      : activeTab === 'fond' && spontaneous
           ? [
               {
                 key: 'edit-bill',
@@ -210,7 +200,8 @@ export default function GuestEventLayout() {
                       (tab.name === 'invitati' && !guestsTab) ||
                       (past && tab.name !== 'index' && tab.name !== 'album' && !(spontaneous && tab.name === 'fond')) ||
                       (!FUND_ENABLED && !spontaneous && !venueEvent && tab.name === 'fond') ||
-                      (venueEvent && owner && (tab.name === 'fond' || tab.name === 'detalii'))
+                      (venueEvent && tab.name === 'detalii') ||
+                      (venueEvent && owner && tab.name === 'fond')
                         ? null
                         : undefined,
                     title: t(tab.labelKey),

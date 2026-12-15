@@ -2,7 +2,7 @@ import Feather from '@expo/vector-icons/Feather';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useFocusEffect } from 'expo-router';
-import { Fragment, useCallback, type ReactNode } from 'react';
+import { Fragment, useCallback, type ComponentProps, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BackHandler, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -236,13 +236,21 @@ export function TabHeader({ overline, title, back = false, right }: { overline?:
   );
 }
 
-/** Round "+" in the space's color, for TabHeader. */
-export function GradientAddButton({ label, onPress }: { label: string; onPress: () => void }) {
+/** Round "+" (or another icon) in the space's color, for TabHeader. */
+export function GradientAddButton({
+  label,
+  onPress,
+  icon = 'plus',
+}: {
+  label: string;
+  onPress: () => void;
+  icon?: ComponentProps<typeof Feather>['name'];
+}) {
   const { tokens } = useTheme();
   return (
     <TouchableOpacity onPress={onPress} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel={label}>
       <LinearGradient colors={bannerGradient(tokens, 'business')} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.add}>
-        <Feather name="plus" size={21} color="#FFFFFF" />
+        <Feather name={icon} size={icon === 'plus' ? 21 : 19} color="#FFFFFF" />
       </LinearGradient>
     </TouchableOpacity>
   );

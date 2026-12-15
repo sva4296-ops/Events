@@ -1037,7 +1037,6 @@
     "plan": "Plan",
     "bill": "Notă",
     "tonight": "Seara",
-    "book": "Rezervă",
     "ticket": "Bilet",
     "bookings": "Rezervări"
   },
@@ -1794,7 +1793,7 @@
       "lineup": "Programul serii",
       "openNight": "Deschide pagina serii",
       "change": "Modifică",
-      "cancel": "Anulează rezervarea",
+      "cancel": "Anulează",
       "cancelTitle": "Anulezi rezervarea?",
       "cancelBody": "Locurile tale se eliberează pentru alți clienți.",
       "zoneFullTitle": "Zona s-a umplut",
@@ -1824,8 +1823,7 @@
       "seeBookings": "Vezi rezervările",
       "send": "Trimite",
       "yourBooking": "Rezervarea ta",
-      "notBooked": "Nu ai o rezervare",
-      "seeTicket": "Vezi biletul"
+      "notBooked": "Nu ai o rezervare"
     },
     "bookings": {
       "title": "Rezervări",
@@ -1863,6 +1861,10 @@
       "sent": "Invitat",
       "rule": "Mesaje directe doar clienților care au acceptat. Statusul, story-ul și grupul localului se pot folosi oricând.",
       "sourceTable": "a scanat codul de pe masă",
+      "invitedCount_one": "{{count}} e deja invitat la seara asta.",
+      "invitedCount_few": "{{count}} sunt deja invitați la seara asta.",
+      "invitedCount_other": "{{count}} sunt deja invitați la seara asta.",
+      "showAll": "Arată toți cei neinvitați ({{count}})",
       "appInvite": "Trimite invitația în aplicație tuturor",
       "appInviting": "Se trimite…",
       "appInviteTitle": "Invitație trimisă",
@@ -1875,18 +1877,27 @@
       "invites": "{{venue}} te invită",
       "tonight": "diseară",
       "alreadyBooked": "Au rezervat deja",
-      "beFirst": "Fii primul care rezervă.",
       "comingUp": "Urmează la {{venue}}",
       "bookShort": "Rezervă",
       "bookedShort": "Rezervat",
       "noBookingsYet": "Încă nu a rezervat nimeni. Trimite seara clienților din Rezervări → Trimite clienților.",
-      "openShort": "Deschide"
+      "openShort": "Deschide",
+      "seatsOf": "din {{total}}",
+      "full": "Complet",
+      "about": "Despre seară",
+      "startsAt": "Începe la {{time}}",
+      "seatsLeftCount_one": "{{count}} loc liber",
+      "seatsLeftCount_few": "{{count}} locuri libere",
+      "seatsLeftCount_other": "{{count}} de locuri libere",
+      "untilShow": "Până la show",
+      "unitDays": "zile",
+      "unitHours": "ore",
+      "unitMinutes": "minute",
+      "onNow": "Seara a început"
     },
     "tabs": {
-      "yourBooking": "Rezervarea ta",
       "noTicket": "Încă nu ai o rezervare",
-      "noTicketSub": "Rezervi în câteva secunde și biletul apare aici.",
-      "editProgramme": "Editează programul serii"
+      "noTicketSub": "Rezervi în câteva secunde și biletul apare aici."
     },
     "subscribe": {
       "subscribe": "Abonează-te",
@@ -1988,6 +1999,11 @@
       "free": "Intrare liberă",
       "booking": "Cu rezervare",
       "ticket": "Bilet"
+    },
+    "mySubscriptions": {
+      "title": "Localuri la care ești abonat",
+      "empty": "Nu ești abonat la niciun local. Te abonezi de pe pagina unei seri sau scanând codul de pe masă.",
+      "since": "Abonat din {{date}}"
     }
   },
   "coverTheme": {

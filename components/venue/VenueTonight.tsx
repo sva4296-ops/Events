@@ -1,31 +1,31 @@
+import Feather from '@expo/vector-icons/Feather';
 import { router, useNavigation } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button } from '@/components/Button';
 import { EventTypeIcon } from '@/components/EventTypeIcon';
-import { EventCountdown, EventHero } from '@/components/guest/EventHero';
+import { EventHero } from '@/components/guest/EventHero';
 import { GuestScreen } from '@/components/guest/GuestScreen';
-import { PostMomentBar } from '@/components/guest/PostMomentBar';
 import { Skeleton } from '@/components/Skeleton';
 import { Eyebrow } from '@/components/spontaneous/parts';
 import { useTheme } from '@/hooks/useTheme';
 import { useVenue } from '@/hooks/useVenue';
 import type { AppEvent } from '@/types/event';
 import type { VenueBooking } from '@/types/venue';
+import { parseIsoDate } from '@/utils/dateInput';
 import { daysUntilEvent } from '@/utils/format';
-import { floatingTabBar, gSpace, tabBarBottomInset } from '@/utils/guestTheme';
 import { confirmUnsubscribe } from '@/utils/confirm';
 import { haptics } from '@/utils/haptics';
 import { AVATAR_COLORS, AVATAR_INK, formatSpontaneousWhen } from '@/utils/spontaneous';
 import { themeRadius } from '@/utils/themeTokens';
+import { entryText } from '@/utils/venueEntry';
 
 const MAX_AVATARS = 6;
 
 /**
- * Acasă ("Tonight") for a venue night: countdown with the booking button,
- * who already booked, the programme, the venue (Follow) and its next nights.
+ * Acasă ("Tonight") for a venue night: countdown, spots left,
+ * who already booked, the programme and the venue's next nights.
  * The venue itself also gets its bookings card on top.
  */
 export function VenueTonight({ event, owner }: { event: AppEvent; owner: boolean }) {
@@ -33,45 +33,27 @@ export function VenueTonight({ event, owner }: { event: AppEvent; owner: boolean
   const { tokens } = useTheme();
   const { venue } = useVenue(event.id);
   const days = daysUntilEvent(event.date);
-  const booked = venue?.myBooking?.status === 'confirmed';
-  const insets = useSafeAreaInsets();
-  // Room for the owner's programme button above the tab bar, as on Acasă's "Post a moment".
-  const barClearance = {
-    paddingBottom: tabBarBottomInset(insets.bottom) + floatingTabBar.gap + floatingTabBar.height + gSpace.xxl + 56,
-  };
 
   return (
     <View style={styles.flex}>
-      <GuestScreen transparent contentStyle={owner ? barClearance : undefined}>
+      <GuestScreen transparent>
         <EventHero
           event={event}
           canEdit={owner && (days === null || days >= 0)}
           meta={[formatSpontaneousWhen(event.date, event.startTime), event.location.trim()].filter((part) => part.length > 0).join(' · ')}
         />
-        <EventCountdown
-          date={event.date}
-          story={event}
-          scheduleTimes={event.startTime !== null ? [event.startTime] : []}
-          timeline={false}
-        />
-        {!owner ? (
-          <Button
-            label={booked ? t('venue.home.seeTicket') : t('venue.book.cta')}
-            onPress={() => {
-              haptics.press();
-              router.push(booked ? `/guest/${event.id}/fond` : `/guest/${event.id}/detalii`);
-            }}
-          />
-        ) : null}
-
+        <ShowCountdown date={event.date} startTime={event.startTime} />
         {venue === null ? (
-          <Skeleton height={90} radius={24} />
+          <Skeleton height={220} radius={24} />
         ) : (
           <>
+            <NightCard event={event} venue={venue} />
+            {/* Who booked is the venue's business; customers only see the spots left. */}
+            {owner ? (
             <View style={[styles.card, { backgroundColor: tokens.surface, borderColor: tokens.border }]}>
               <Eyebrow right={t('venue.book.people', { count: venue.bookedPeople })}>{t('venue.tonight.alreadyBooked')}</Eyebrow>
               {venue.bookerInitials.length === 0 ? (
-                <Text style={[styles.muted, { color: tokens.textSecondary }]}>{owner ? t('venue.tonight.noBookingsYet') : t('venue.tonight.beFirst')}</Text>
+                <Text style={[styles.muted, { color: tokens.textSecondary }]}>{t('venue.tonight.noBookingsYet')}</Text>
               ) : (
                 <View style={styles.avatars}>
                   {venue.bookerInitials.slice(0, MAX_AVATARS).map((initials, index) => (
@@ -94,20 +76,102 @@ export function VenueTonight({ event, owner }: { event: AppEvent; owner: boolean
                 </View>
               )}
             </View>
+            ) : null}
 
             <VenueLineup venue={venue} />
-            {/* The venue's own card is for customers to follow it; nothing to do on it for the venue. */}
-            {owner ? null : <VenuePlaceCard venue={venue} owner={false} />}
             <VenueUpcoming venue={venue} owner={owner} />
           </>
         )}
       </GuestScreen>
-      {owner ? (
-        <PostMomentBar
-          icon="clock"
-          label={t('venue.tabs.editProgramme')}
-          onPress={() => router.push(`/detalii-schedule/${event.id}`)}
-        />
+    </View>
+  );
+}
+
+/** Days / hours / minutes to the show's start (the day's start when there's no time); "Tonight" once it's on. */
+function ShowCountdown({ date, startTime }: { date: string; startTime: string | null }) {
+  const { t } = useTranslation();
+  const { tokens } = useTheme();
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 30_000);
+    return () => clearInterval(timer);
+  }, []);
+  if (date.trim().length === 0) return null;
+  const start = parseIsoDate(date);
+  const [hours, minutes] = (startTime ?? '00:00').split(':').map(Number);
+  start.setHours(hours ?? 0, minutes ?? 0, 0, 0);
+  const left = Math.floor((start.getTime() - now) / 60_000);
+  // Past nights: nothing to count down to, and "started" would be stale.
+  if (left < -12 * 60) return null;
+  if (left <= 0) {
+    return (
+      <View style={[styles.live, { backgroundColor: tokens.accentTint }]}>
+        <View style={[styles.liveDot, { backgroundColor: tokens.accentText }]} />
+        <Text style={[styles.liveText, { color: tokens.accentText }]}>{t('venue.tonight.onNow')}</Text>
+      </View>
+    );
+  }
+  const units = [
+    { value: Math.floor(left / 1440), label: t('venue.tonight.unitDays') },
+    { value: Math.floor((left % 1440) / 60), label: t('venue.tonight.unitHours') },
+    { value: left % 60, label: t('venue.tonight.unitMinutes') },
+  ];
+  return (
+    <View style={styles.countdown} accessibilityLabel={units.map((unit) => `${unit.value} ${unit.label}`).join(', ')}>
+      <Eyebrow>{t('venue.tonight.untilShow')}</Eyebrow>
+      <View style={styles.units}>
+        {units.map((unit) => (
+          <View key={unit.label} style={[styles.unit, { backgroundColor: tokens.surface, borderColor: tokens.border }]}>
+            <Text style={[styles.unitValue, { color: tokens.textPrimary, fontFamily: tokens.displayFont }]}>
+              {String(unit.value).padStart(2, '0')}
+            </Text>
+            <Text style={[styles.unitLabel, { color: tokens.textSecondary }]}>{unit.label}</Text>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+/** "About the night": description, start, entry, place, then spots left out of the capacity. */
+function NightCard({ event, venue }: { event: AppEvent; venue: VenueBooking }) {
+  const { t } = useTranslation();
+  const { tokens } = useTheme();
+  const description = event.welcomeMessage.trim();
+  const total = venue.zones.reduce((sum, zone) => sum + zone.capacity, 0);
+  const free = venue.zones.reduce((sum, zone) => sum + Math.max(0, zone.capacity - zone.booked), 0);
+  const details: { icon: 'clock' | 'tag' | 'map-pin'; text: string }[] = [
+    ...(event.startTime !== null ? [{ icon: 'clock' as const, text: t('venue.tonight.startsAt', { time: event.startTime }) }] : []),
+    { icon: 'tag', text: entryText(venue.entryType, venue.priceInfo) },
+    ...(event.location.trim().length > 0 ? [{ icon: 'map-pin' as const, text: event.location.trim() }] : []),
+  ];
+  return (
+    <View style={[styles.card, { backgroundColor: tokens.surface, borderColor: tokens.border }]}>
+      <Eyebrow>{t('venue.tonight.about')}</Eyebrow>
+      {description.length > 0 ? <Text style={[styles.desc, { color: tokens.textPrimary }]}>{description}</Text> : null}
+      <View style={styles.details}>
+        {details.map((detail) => (
+          <View key={detail.icon} style={styles.detail}>
+            <Feather name={detail.icon} size={16} color={tokens.textSecondary} />
+            <Text style={[styles.detailText, { color: tokens.textSecondary }]} numberOfLines={2}>
+              {detail.text}
+            </Text>
+          </View>
+        ))}
+      </View>
+      {total > 0 ? (
+        <>
+          <View style={[styles.divider, { backgroundColor: tokens.border }]} />
+          <View style={styles.seatsRow}>
+            <Text style={[styles.seats, { color: free === 0 ? tokens.destructive : tokens.textPrimary }]}>
+              {free === 0 ? t('venue.tonight.full') : t('venue.tonight.seatsLeftCount', { count: free })}
+            </Text>
+            <Text style={[styles.seatsOf, { color: tokens.textSecondary }]}>{t('venue.tonight.seatsOf', { total })}</Text>
+          </View>
+          <View style={[styles.track, { backgroundColor: tokens.surface2 }]}>
+            <View style={[styles.fill, { width: `${((total - free) / total) * 100}%`, backgroundColor: tokens.accentFill }]} />
+          </View>
+        </>
       ) : null}
     </View>
   );
@@ -233,6 +297,87 @@ const styles = StyleSheet.create({
   },
   muted: {
     fontSize: 14,
+  },
+  desc: {
+    fontSize: 15,
+    lineHeight: 22,
+  },
+  seats: {
+    fontSize: 17,
+    fontWeight: '700',
+  },
+  seatsOf: {
+    fontSize: 14,
+  },
+  countdown: {
+    gap: 10,
+  },
+  units: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  unit: {
+    flex: 1,
+    alignItems: 'center',
+    paddingVertical: 14,
+    borderRadius: 20,
+    borderWidth: 1,
+    gap: 2,
+  },
+  unitValue: {
+    fontSize: 34,
+    lineHeight: 40,
+    fontVariant: ['tabular-nums'],
+  },
+  unitLabel: {
+    fontSize: 13,
+  },
+  live: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: themeRadius.pill,
+  },
+  liveDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+  },
+  liveText: {
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  seatsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'baseline',
+  },
+  details: {
+    gap: 8,
+  },
+  detail: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  detailText: {
+    flex: 1,
+    fontSize: 14,
+  },
+  divider: {
+    height: StyleSheet.hairlineWidth,
+  },
+  track: {
+    height: 8,
+    borderRadius: themeRadius.pill,
+    overflow: 'hidden',
+  },
+  fill: {
+    height: '100%',
+    borderRadius: themeRadius.pill,
   },
   avatars: {
     flexDirection: 'row',

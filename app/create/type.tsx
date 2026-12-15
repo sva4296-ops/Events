@@ -42,7 +42,6 @@ export default function PickTypeScreen() {
         showBack
         onClose={cancel}
         flowTitle={t('createWizard.flowTitle')}
-        stepLabel={t('createWizard.stepLabel', { step: 1, total: wizardStep(draft.type, 'type').total, name: t('createWizard.stepType') })}
         step={1}
         totalSteps={wizardStep(draft.type, 'type').total}
       />

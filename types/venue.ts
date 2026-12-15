@@ -1,3 +1,5 @@
+import type { VenueEntryType } from '@/types/event';
+
 /**
  * Venue-event ("Local") booking data — get_venue_booking() in
  * supabase/migrations/20261023000002_venue_events.sql, mapped by
@@ -39,6 +41,7 @@ export interface VenueBooking {
   location: string;
   welcomeMessage: string;
   priceInfo: string | null;
+  entryType: VenueEntryType;
   bookingTimes: string[];
   maxPartySize: number;
   zones: VenueZone[];

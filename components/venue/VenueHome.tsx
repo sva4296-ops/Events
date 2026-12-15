@@ -43,6 +43,7 @@ import { daysUntilEvent } from '@/utils/format';
 import { spacing } from '@/utils/theme';
 import { themeRadius, typeface } from '@/utils/themeTokens';
 import { bookingsOf, newThisWeek, peopleIn, showUpRate, wasInvited, weekBookings } from '@/utils/venueStats';
+import { entryText } from '@/utils/venueEntry';
 
 type VenueTab = 'home' | 'nights' | 'bookings' | 'clients' | 'more';
 
@@ -390,7 +391,6 @@ function NightCard({
   const bookings = bookingsOf(event);
   const booked = peopleIn(bookings);
   const came = peopleIn(bookings.filter((guest) => guest.checkedInAt !== null));
-  const price = event.priceInfo?.trim() ?? '';
   return (
     <TouchableOpacity
       onPress={onPress}
@@ -424,7 +424,7 @@ function NightCard({
           {[
             date?.toLocaleDateString(i18n.language, { weekday: 'long' }) ?? t('home.dashboard.noDate'),
             event.startTime,
-            price.length > 0 ? price : t('venue.book.freeEntry'),
+            entryText(event.entryType, event.priceInfo),
           ]
             .filter(Boolean)
             .join(' · ')}

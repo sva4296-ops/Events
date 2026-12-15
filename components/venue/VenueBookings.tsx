@@ -170,11 +170,10 @@ export function VenueBookings({
         />
       ) : null}
 
+      {bookings.length > 0 ? (
       <View style={[card, styles.list]}>
         {visible.length === 0 ? (
-          <Text style={[styles.empty, { color: tokens.textSecondary }]}>
-            {bookings.length === 0 ? t('venue.bookings.empty') : t('venue.bookings.noMatch')}
-          </Text>
+          <Text style={[styles.empty, { color: tokens.textSecondary }]}>{t('venue.bookings.noMatch')}</Text>
         ) : null}
         {visible.map((guest, index) => {
           const inNow = guest.checkedInAt !== null;
@@ -240,6 +239,7 @@ export function VenueBookings({
           );
         })}
       </View>
+      ) : null}
       {!finished && !doorOpen ? (
         <Text style={[styles.note, { color: tokens.textSecondary }]}>{t('venue.bookings.doorLater')}</Text>
       ) : null}

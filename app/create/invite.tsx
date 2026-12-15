@@ -139,7 +139,6 @@ export default function ComposeInviteScreen() {
           showBack
           onClose={cancel}
           flowTitle={t("createWizard.flowTitle")}
-          stepLabel={t("createWizard.stepLabel", { ...step, name: t("compose.stepName") })}
           step={step.step}
           totalSteps={step.total}
           // This screen sits outside the cover accent, so these are the app theme's tokens.

@@ -50,9 +50,14 @@ function SetupForm({ event, venue }: { event: AppEvent; venue: VenueBooking }) {
       name: zone.name,
       detail: zone.detail,
       capacity: String(zone.capacity),
+      unit: 'seats' as const,
+      seats: String(zone.capacity),
+      tables: '',
+      perTable: '',
     })),
     bookingTimes: venue.bookingTimes,
     priceInfo: venue.priceInfo ?? '',
+    entryType: venue.entryType,
     maxPartySize: String(venue.maxPartySize),
   });
   const [busy, setBusy] = useState(false);
@@ -77,6 +82,7 @@ function SetupForm({ event, venue }: { event: AppEvent; venue: VenueBooking }) {
       await updateEvent(event.id, {
         bookingTimes: value.bookingTimes,
         priceInfo: value.priceInfo.trim().length > 0 ? value.priceInfo.trim() : null,
+        entryType: value.entryType,
         maxPartySize: parseSpotLimit(value.maxPartySize) ?? 8,
       });
       router.back();

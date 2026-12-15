@@ -95,6 +95,7 @@ function mapEventRow(row: EventWithGuestsRow): AppEvent {
     spotLimit: row.spot_limit ?? null,
     hostName: row.host_name ?? null,
     priceInfo: row.price_info ?? null,
+    entryType: row.entry_type ?? 'booking',
     bookingTimes: row.booking_times ?? [],
     maxPartySize: row.max_party_size ?? 8,
     publicToken: row.public_token ?? '',
@@ -159,6 +160,7 @@ export async function insertEvent(
             host_name: hostName,
             start_time: draft.startTime.trim().length > 0 ? draft.startTime.trim() : null,
             price_info: draft.priceInfo.trim().length > 0 ? draft.priceInfo.trim() : null,
+            entry_type: draft.entryType,
             booking_times: draft.bookingTimes,
             max_party_size: parseSpotLimit(draft.maxPartySize) ?? 8,
           }
@@ -217,6 +219,7 @@ export async function updateEventRow(
   if (patch.replyBy !== undefined) columns.reply_by = patch.replyBy;
   if (patch.spotLimit !== undefined) columns.spot_limit = patch.spotLimit;
   if (patch.priceInfo !== undefined) columns.price_info = patch.priceInfo;
+  if (patch.entryType !== undefined) columns.entry_type = patch.entryType;
   if (patch.bookingTimes !== undefined) columns.booking_times = patch.bookingTimes;
   if (patch.maxPartySize !== undefined) columns.max_party_size = patch.maxPartySize;
   if (Object.keys(columns).length === 0) return;

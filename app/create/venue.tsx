@@ -45,7 +45,6 @@ export default function VenueSetupStep() {
           showBack
           onClose={cancel}
           flowTitle={t('createWizard.flowTitle')}
-          stepLabel={t('createWizard.stepLabel', { ...step, name: t('venue.wizard.stepSetup') })}
           step={step.step}
           totalSteps={step.total}
         />

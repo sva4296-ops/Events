@@ -912,12 +912,6 @@
     "inviteLinkLabel": "Link de invitație",
     "linkHint": "v1 folosește un deep link local — fără server încă, deci invitația se deschide doar pe acest dispozitiv.",
     "flowTitle": "Eveniment nou",
-    "stepLabel": "Pasul {{step}} din {{total}} · {{name}}",
-    "stepType": "Tipul",
-    "stepDetails": "Detalii",
-    "stepPreview": "Previzualizare",
-    "stepPlan": "Planul",
-    "stepShare": "Partajare",
     "timeLabel": "Ora",
     "previewEdit": "Editează",
     "pickOnMap": "Alege pe hartă",
@@ -1725,7 +1719,6 @@
   },
   "venue": {
     "wizard": {
-      "stepSetup": "Locuri",
       "setupTitle": "Locuri și rezervări",
       "setupSubtitle": "Zonele în care se poate rezerva, orele de sosire și intrarea."
     },
@@ -1737,7 +1730,7 @@
       "zoneNamePlaceholder": "Lângă scenă",
       "zoneDetail": "Detalii",
       "zoneDetailPlaceholder": "mese de 4-6",
-      "zoneCapacity": "Persoane",
+      "zoneCapacity": "Locuri",
       "addZone": "+ Adaugă o zonă",
       "removeZone": "Șterge zona",
       "defaultZone": "Sală",
@@ -1748,14 +1741,33 @@
       "timesSub": "Clientul alege una la rezervare. Fără nicio oră aleasă, poate veni oricând.",
       "addTime": "Adaugă o oră",
       "pickTime": "Alege ora",
-      "priceLabel": "Intrare",
-      "pricePlaceholder": "Intrare liberă",
+      "priceLabel": "Detalii (opțional)",
+      "pricePlaceholder": "Ex.: include o băutură",
       "priceHint": "Ex.: „Bilet 30 lei la intrare, include o băutură”. Plata se face la local.",
       "maxPartyLabel": "Maxim persoane pe o rezervare",
       "maxPartyHint": "Grupurile mai mari sună la local.",
       "tooSmall": "Zona „{{zone}}” are deja mai multe persoane rezervate decât noua capacitate.",
       "nameRequired": "Dă un nume zonei (textul gri e doar un exemplu).",
-      "capacityRequired": "Câte persoane?"
+      "capacityRequired": "Câte persoane?",
+      "unit": {
+        "seats": "Locuri",
+        "tables": "Mese",
+        "both": "Ambele"
+      },
+      "tables": "Mese",
+      "perTable": "Locuri la masă",
+      "looseSeats": "Locuri separate",
+      "zoneTotal_one": "{{count}} persoană în zona asta",
+      "zoneTotal_few": "{{count}} persoane în zona asta",
+      "zoneTotal_other": "{{count}} de persoane în zona asta",
+      "entryTitle": "Intrare",
+      "entryHint": {
+        "free": "Oricine poate veni. Rezervarea e doar ca să aibă loc sigur.",
+        "booking": "Intră cei cu rezervare: arată codul QR la ușă.",
+        "ticket": "Rezervarea devine bilet cu cod QR. Plata se face la intrare."
+      },
+      "ticketPriceLabel": "Preț bilet",
+      "ticketPricePlaceholder": "30 lei, include o băutură"
     },
     "book": {
       "cta": "Rezervă-ți locul",
@@ -1800,7 +1812,8 @@
       "people": "Persoane",
       "zone": "Zona",
       "arrival": "Sosire",
-      "entry": "Intrare"
+      "entry": "Intrare",
+      "titleBooking": "Rezervarea mea"
     },
     "home": {
       "bookingsTitle": "Rezervări",
@@ -1823,7 +1836,6 @@
       "byZone": "Ocupare pe zone",
       "send": "Trimite clienților",
       "search": "Caută după nume sau cod",
-      "empty": "Încă nicio rezervare. Trimite linkul clienților.",
       "noMatch": "Nimic găsit.",
       "checkIn": "Check-in",
       "inside": "A sosit",
@@ -1971,6 +1983,11 @@
       "confirm": "Da, anulează",
       "busy": "Se anulează…",
       "options": "Opțiuni pentru {{name}}"
+    },
+    "entry": {
+      "free": "Intrare liberă",
+      "booking": "Cu rezervare",
+      "ticket": "Bilet"
     }
   },
   "coverTheme": {
@@ -2043,7 +2060,6 @@
   "compose": {
     "namePlaceholder": "Scrie titlul",
     "messagePlaceholder": "Scrie un mesaj pentru invitați (opțional)",
-    "stepName": "Invitația",
     "previousTheme": "Tema anterioară",
     "nextTheme": "Tema următoare"
   },

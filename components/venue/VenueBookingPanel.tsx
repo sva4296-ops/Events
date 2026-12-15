@@ -12,6 +12,7 @@ import type { VenueBooking } from '@/types/venue';
 import { confirmDelete } from '@/utils/confirm';
 import { haptics } from '@/utils/haptics';
 import { typography } from '@/utils/themeTokens';
+import { entryText } from '@/utils/venueEntry';
 
 /**
  * The booking form for a venue night, or the ticket once booked (with change /
@@ -93,7 +94,7 @@ export function VenueBookingPanel({ venue, token, owner }: { venue: VenueBooking
         <View style={styles.summaryRow}>
           <Text style={[styles.summaryLabel, { color: tokens.textPrimary }]}>{t('venue.book.entry')}</Text>
           <Text style={[styles.summaryValue, { color: tokens.accentText }]} numberOfLines={2}>
-            {venue.priceInfo ?? t('venue.book.freeEntry')}
+            {entryText(venue.entryType, venue.priceInfo)}
           </Text>
         </View>
         {mine === null && venue.agencyId !== null && !venue.following ? (

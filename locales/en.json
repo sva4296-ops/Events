@@ -881,12 +881,6 @@
     "inviteLinkLabel": "Invite link",
     "linkHint": "v1 uses a local deep link — no server yet, so it opens the invite on this device.",
     "flowTitle": "New event",
-    "stepLabel": "Step {{step}} of {{total}} · {{name}}",
-    "stepType": "Type",
-    "stepDetails": "Details",
-    "stepPreview": "Preview",
-    "stepPlan": "Plan",
-    "stepShare": "Share",
     "timeLabel": "Time",
     "previewEdit": "Edit",
     "pickOnMap": "Pick on the map",
@@ -1681,7 +1675,6 @@
   },
   "venue": {
     "wizard": {
-      "stepSetup": "Spots",
       "setupTitle": "Spots & bookings",
       "setupSubtitle": "Areas people can book, arrival times and entry."
     },
@@ -1693,7 +1686,7 @@
       "zoneNamePlaceholder": "By the stage",
       "zoneDetail": "Details",
       "zoneDetailPlaceholder": "tables for 4-6",
-      "zoneCapacity": "People",
+      "zoneCapacity": "Seats",
       "addZone": "+ Add an area",
       "removeZone": "Remove area",
       "defaultZone": "Main room",
@@ -1703,14 +1696,32 @@
       "timesSub": "The customer picks one when booking. With none selected, they can come anytime.",
       "addTime": "Add a time",
       "pickTime": "Pick a time",
-      "priceLabel": "Entry",
-      "pricePlaceholder": "Free entry",
+      "priceLabel": "Details (optional)",
+      "pricePlaceholder": "E.g. includes a drink",
       "priceHint": "E.g. “30 lei at the door, includes a drink”. Paid at the venue.",
       "maxPartyLabel": "Max people per booking",
       "maxPartyHint": "Bigger groups call the venue.",
       "tooSmall": "“{{zone}}” already has more people booked than the new capacity.",
       "nameRequired": "Give this area a name (the grey text is just an example).",
-      "capacityRequired": "How many?"
+      "capacityRequired": "How many?",
+      "unit": {
+        "seats": "Seats",
+        "tables": "Tables",
+        "both": "Both"
+      },
+      "tables": "Tables",
+      "perTable": "Seats per table",
+      "looseSeats": "Other seats",
+      "zoneTotal_one": "{{count}} person in this zone",
+      "zoneTotal_other": "{{count}} people in this zone",
+      "entryTitle": "Entry",
+      "entryHint": {
+        "free": "Anyone can come. Booking just saves them a spot.",
+        "booking": "Guests with a booking get in: they show the QR code at the door.",
+        "ticket": "The booking becomes a ticket with a QR code. Paid at the door."
+      },
+      "ticketPriceLabel": "Ticket price",
+      "ticketPricePlaceholder": "30 lei, includes a drink"
     },
     "book": {
       "cta": "Book your spot",
@@ -1752,7 +1763,8 @@
       "people": "People",
       "zone": "Area",
       "arrival": "Arrival",
-      "entry": "Entry"
+      "entry": "Entry",
+      "titleBooking": "My booking"
     },
     "home": {
       "bookingsTitle": "Bookings",
@@ -1774,7 +1786,6 @@
       "byZone": "Occupancy by area",
       "send": "Send to customers",
       "search": "Search by name or code",
-      "empty": "No bookings yet. Send the link to your customers.",
       "noMatch": "Nothing found.",
       "checkIn": "Check in",
       "inside": "Arrived",
@@ -1919,6 +1930,11 @@
       "confirm": "Yes, cancel",
       "busy": "Cancelling…",
       "options": "Options for {{name}}"
+    },
+    "entry": {
+      "free": "Free entry",
+      "booking": "Booking",
+      "ticket": "Ticket"
     }
   },
   "coverTheme": {
@@ -1991,7 +2007,6 @@
   "compose": {
     "namePlaceholder": "Add a title",
     "messagePlaceholder": "Write a message for your guests (optional)",
-    "stepName": "Invitation",
     "previousTheme": "Previous theme",
     "nextTheme": "Next theme"
   },

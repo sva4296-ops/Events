@@ -17,6 +17,8 @@ interface VenueBookingRow {
   location: string | null;
   welcome_message: string | null;
   price_info: string | null;
+  // Added by 20261215000001; absent until applied.
+  entry_type?: 'free' | 'booking' | 'ticket';
   booking_times: string[] | null;
   max_party_size: number;
   zones: { id: string; name: string; detail: string; capacity: number; booked: number }[];
@@ -60,6 +62,7 @@ export async function fetchVenueBooking(eventId: string, token: string | null): 
     location: row.location ?? '',
     welcomeMessage: row.welcome_message ?? '',
     priceInfo: row.price_info,
+    entryType: row.entry_type ?? 'booking',
     bookingTimes: row.booking_times ?? [],
     maxPartySize: row.max_party_size,
     zones: row.zones.map((zone) => ({ ...zone, booked: Number(zone.booked) })),

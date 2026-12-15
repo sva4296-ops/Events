@@ -9,6 +9,7 @@ import type { MyVenueBooking, VenueBooking } from '@/types/venue';
 import { getEventType } from '@/utils/eventTypes';
 import { formatSpontaneousWhen } from '@/utils/spontaneous';
 import { bandGradientLocations, typography } from '@/utils/themeTokens';
+import { entryText } from '@/utils/venueEntry';
 
 /**
  * The customer's ticket for a venue night: shown at the door. The QR holds
@@ -24,7 +25,7 @@ export function VenueTicket({ venue, booking }: { venue: VenueBooking; booking: 
   return (
     <View style={[styles.card, { backgroundColor: tokens.surface, borderColor: tokens.border }, tokens.surfaceElevatedShadow ?? undefined]}>
       <LinearGradient colors={type.band} locations={bandGradientLocations} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.head}>
-        <Text style={[styles.eyebrow, { color: type.bandInk }]}>{t('venue.ticket.title').toUpperCase()}</Text>
+        <Text style={[styles.eyebrow, { color: type.bandInk }]}>{t(venue.entryType === 'ticket' ? 'venue.ticket.title' : 'venue.ticket.titleBooking').toUpperCase()}</Text>
         <Text style={[styles.title, { color: type.bandInk }]} numberOfLines={2}>
           {venue.name}
         </Text>
@@ -46,7 +47,7 @@ export function VenueTicket({ venue, booking }: { venue: VenueBooking; booking: 
         {booking.bookingTime !== null && booking.bookingTime.length > 0 ? (
           <Detail icon="clock" label={t('venue.ticket.arrival')} value={booking.bookingTime} />
         ) : null}
-        <Detail icon="tag" label={t('venue.ticket.entry')} value={venue.priceInfo ?? t('venue.book.freeEntry')} />
+        <Detail icon="tag" label={t('venue.ticket.entry')} value={entryText(venue.entryType, venue.priceInfo)} />
       </View>
     </View>
   );

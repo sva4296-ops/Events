@@ -288,10 +288,6 @@ export default function PricingScreen() {
           }
           showBack={draftMode}
           flowTitle={t("createWizard.flowTitle")}
-          stepLabel={t("createWizard.stepLabel", {
-            ...wizardStep(eventType, "plan"),
-            name: t("createWizard.stepPlan"),
-          })}
           step={wizardStep(eventType, "plan").step}
           totalSteps={wizardStep(eventType, "plan").total}
           progressColor={tokens.accentFill}

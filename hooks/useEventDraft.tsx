@@ -15,6 +15,7 @@ const EMPTY_DRAFT: EventDraft = {
   zones: [],
   bookingTimes: [],
   priceInfo: '',
+  entryType: 'booking',
   maxPartySize: '8',
   planTier: null,
   coverTheme: null,

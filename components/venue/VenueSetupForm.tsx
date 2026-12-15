@@ -7,7 +7,7 @@ import { Button } from '@/components/Button';
 import { DateTimeField } from '@/components/DateTimeField';
 import { Field } from '@/components/Field';
 import { useTheme } from '@/hooks/useTheme';
-import type { VenueZoneDraft } from '@/types/event';
+import type { VenueEntryType, VenueZoneDraft } from '@/types/event';
 import { parseTimeString, toTimeString } from '@/utils/dateInput';
 import { haptics } from '@/utils/haptics';
 import { parseSpotLimit } from '@/utils/spontaneous';
@@ -19,6 +19,7 @@ export interface VenueSetupValue {
   zones: VenueZoneDraft[];
   bookingTimes: string[];
   priceInfo: string;
+  entryType: VenueEntryType;
   maxPartySize: string;
 }
 
@@ -26,7 +27,18 @@ const MAX_ZONES = 8;
 const MAX_TIMES = 8;
 
 export function newZone(name = '', detail = '', capacity = ''): VenueZoneDraft {
-  return { key: generateId(), id: null, name, detail, capacity };
+  return { key: generateId(), id: null, name, detail, capacity, unit: 'seats', seats: capacity, tables: '', perTable: '' };
+}
+
+const UNITS: VenueZoneDraft['unit'][] = ['seats', 'tables', 'both'];
+const ENTRY_TYPES: VenueEntryType[] = ['free', 'booking', 'ticket'];
+const digits = (text: string) => text.replace(/[^0-9]/g, '');
+
+/** People the zone holds: loose seats, tables × seats each, or both added up. '' while nothing is typed. */
+function zoneCapacity(zone: VenueZoneDraft): string {
+  const seats = zone.unit === 'tables' ? 0 : (parseSpotLimit(zone.seats) ?? 0);
+  const tables = zone.unit === 'seats' ? 0 : (parseSpotLimit(zone.tables) ?? 0) * (parseSpotLimit(zone.perTable) ?? 0);
+  return seats + tables > 0 ? String(seats + tables) : '';
 }
 
 /** At least one zone with a name and a capacity, and a valid party size. */
@@ -69,8 +81,15 @@ export function VenueSetupForm({
   const total = value.zones.reduce((sum, zone) => sum + (parseSpotLimit(zone.capacity) ?? 0), 0);
   const chips = Array.from(new Set([...suggestedTimes(startTime), ...value.bookingTimes])).sort();
 
+  // shortcut: only capacity is stored (no tables column), so a saved zone reopens as loose seats with its total.
   const updateZone = (key: string, patch: Partial<VenueZoneDraft>) =>
-    onChange({ zones: value.zones.map((zone) => (zone.key === key ? { ...zone, ...patch } : zone)) });
+    onChange({
+      zones: value.zones.map((zone) => {
+        if (zone.key !== key) return zone;
+        const next = { ...zone, ...patch };
+        return { ...next, capacity: zoneCapacity(next) };
+      }),
+    });
 
   const toggleTime = (time: string) => {
     haptics.tap();
@@ -110,26 +129,76 @@ export function VenueSetupForm({
             // The placeholder reads like a value: say it's empty once the zone is otherwise filled in.
             error={zone.name.trim().length === 0 && (zone.capacity.length > 0 || zone.detail.trim().length > 0) ? t('venue.setup.nameRequired') : null}
           />
-          <View style={styles.row}>
-            <View style={styles.grow}>
-              <Field
-                label={t('venue.setup.zoneDetail')}
-                value={zone.detail}
-                onChangeText={(detail) => updateZone(zone.key, { detail })}
-                placeholder={t('venue.setup.zoneDetailPlaceholder')}
-              />
-            </View>
-            <View style={styles.capacity}>
-              <Field
-                label={t('venue.setup.zoneCapacity')}
-                value={zone.capacity}
-                onChangeText={(capacity) => updateZone(zone.key, { capacity: capacity.replace(/[^0-9]/g, '') })}
-                placeholder="30"
-                keyboardType="numeric"
-                error={zone.name.trim().length > 0 && parseSpotLimit(zone.capacity) === null ? t('venue.setup.capacityRequired') : null}
-              />
-            </View>
+          <Field
+            label={t('venue.setup.zoneDetail')}
+            value={zone.detail}
+            onChangeText={(detail) => updateZone(zone.key, { detail })}
+            placeholder={t('venue.setup.zoneDetailPlaceholder')}
+          />
+          <View style={styles.chips} accessibilityRole="radiogroup">
+            {UNITS.map((unit) => {
+              const on = zone.unit === unit;
+              return (
+                <TouchableOpacity
+                  key={unit}
+                  onPress={() => {
+                    haptics.tap();
+                    updateZone(zone.key, { unit });
+                  }}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: on }}
+                  style={[
+                    styles.chip,
+                    on ? { backgroundColor: tokens.accentFill, borderColor: tokens.accentFill } : { backgroundColor: tokens.surface, borderColor: tokens.border },
+                  ]}
+                >
+                  <Text style={[styles.chipText, { color: on ? tokens.onAccent : tokens.textPrimary }]}>{t(`venue.setup.unit.${unit}`)}</Text>
+                </TouchableOpacity>
+              );
+            })}
           </View>
+          <View style={styles.row}>
+            {zone.unit !== 'seats' ? (
+              <>
+                <View style={styles.grow}>
+                  <Field
+                    label={t('venue.setup.tables')}
+                    value={zone.tables}
+                    onChangeText={(tables) => updateZone(zone.key, { tables: digits(tables) })}
+                    placeholder="10"
+                    keyboardType="numeric"
+                  />
+                </View>
+                <View style={styles.grow}>
+                  <Field
+                    label={t('venue.setup.perTable')}
+                    value={zone.perTable}
+                    onChangeText={(perTable) => updateZone(zone.key, { perTable: digits(perTable) })}
+                    placeholder="4"
+                    keyboardType="numeric"
+                  />
+                </View>
+              </>
+            ) : null}
+            {zone.unit !== 'tables' ? (
+              <View style={styles.grow}>
+                <Field
+                  label={t(zone.unit === 'both' ? 'venue.setup.looseSeats' : 'venue.setup.zoneCapacity')}
+                  value={zone.seats}
+                  onChangeText={(seats) => updateZone(zone.key, { seats: digits(seats) })}
+                  placeholder={zone.unit === 'both' ? '8' : '30'}
+                  keyboardType="numeric"
+                />
+              </View>
+            ) : null}
+          </View>
+          {zone.name.trim().length > 0 && parseSpotLimit(zone.capacity) === null ? (
+            <Text style={[styles.zoneTotal, { color: tokens.destructive }]}>{t('venue.setup.capacityRequired')}</Text>
+          ) : zone.unit !== 'seats' && zone.capacity.length > 0 ? (
+            <Text style={[styles.zoneTotal, { color: tokens.textSecondary }]}>
+              {t('venue.setup.zoneTotal', { count: Number(zone.capacity) })}
+            </Text>
+          ) : null}
         </View>
       ))}
       {value.zones.length < MAX_ZONES ? (
@@ -184,11 +253,37 @@ export function VenueSetupForm({
         />
       ) : null}
 
+      <View style={styles.section}>
+        <Text style={[styles.sectionTitle, { color: tokens.textPrimary }]}>{t('venue.setup.entryTitle')}</Text>
+        <Text style={[styles.sectionSub, { color: tokens.textSecondary }]}>{t(`venue.setup.entryHint.${value.entryType}`)}</Text>
+      </View>
+      <View style={styles.chips} accessibilityRole="radiogroup">
+        {ENTRY_TYPES.map((entryType) => {
+          const on = value.entryType === entryType;
+          return (
+            <TouchableOpacity
+              key={entryType}
+              onPress={() => {
+                haptics.tap();
+                onChange({ entryType });
+              }}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: on }}
+              style={[
+                styles.chip,
+                on ? { backgroundColor: tokens.accentFill, borderColor: tokens.accentFill } : { backgroundColor: tokens.surface, borderColor: tokens.border },
+              ]}
+            >
+              <Text style={[styles.chipText, { color: on ? tokens.onAccent : tokens.textPrimary }]}>{t(`venue.entry.${entryType}`)}</Text>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
       <Field
-        label={t('venue.setup.priceLabel')}
+        label={t(value.entryType === 'ticket' ? 'venue.setup.ticketPriceLabel' : 'venue.setup.priceLabel')}
         value={value.priceInfo}
         onChangeText={(priceInfo) => onChange({ priceInfo })}
-        placeholder={t('venue.setup.pricePlaceholder')}
+        placeholder={t(value.entryType === 'ticket' ? 'venue.setup.ticketPricePlaceholder' : 'venue.setup.pricePlaceholder')}
         hint={t('venue.setup.priceHint')}
       />
       <Field
@@ -242,8 +337,8 @@ const styles = StyleSheet.create({
   grow: {
     flex: 1,
   },
-  capacity: {
-    width: 96,
+  zoneTotal: {
+    fontSize: 13,
   },
   total: {
     fontSize: 13,

@@ -144,12 +144,17 @@ export interface AppEvent {
   hostName: string | null;
   /** Free text, e.g. "Intrare liberă" or "Bilet 30 lei la intrare, include o băutură". */
   priceInfo: string | null;
+  /** Venue nights: how people get in. */
+  entryType: VenueEntryType;
   /** 'HH:MM' arrival slots a customer picks from; empty = any. */
   bookingTimes: string[];
   maxPartySize: number;
   /** The venue's public booking link token (…/i/<publicToken>). */
   publicToken: string;
 }
+
+/** events.entry_type (20261215000001): free entry, by booking, or a ticket paid at the door. */
+export type VenueEntryType = 'free' | 'booking' | 'ticket';
 
 /** A bookable area of a venue event (venue_zones). */
 export interface VenueZoneDraft {
@@ -159,8 +164,14 @@ export interface VenueZoneDraft {
   id: string | null;
   name: string;
   detail: string;
-  /** Typed digits. */
+  /** Typed digits; derived from the fields below (zoneCapacity in VenueSetupForm). */
   capacity: string;
+  /** How the organizer counts it: loose seats, tables × seats each, or both. */
+  unit: 'seats' | 'tables' | 'both';
+  /** Typed digits: loose seats, number of tables, seats per table. */
+  seats: string;
+  tables: string;
+  perTable: string;
 }
 
 /** Work-in-progress event inside the 4-step creation wizard. */
@@ -181,6 +192,7 @@ export interface EventDraft {
   zones: VenueZoneDraft[];
   bookingTimes: string[];
   priceInfo: string;
+  entryType: VenueEntryType;
   maxPartySize: string;
   /** Picked first in the wizard; written to the event right after it's created. Null = skipped. */
   planTier: string | null;

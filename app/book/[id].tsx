@@ -16,6 +16,7 @@ import type { VenueBooking } from '@/types/venue';
 import { formatSpontaneousWhen } from '@/utils/spontaneous';
 import { spacing } from '@/utils/theme';
 import { themeRadius, typography } from '@/utils/themeTokens';
+import { entryText } from '@/utils/venueEntry';
 
 /**
  * A venue event's public booking page ("Local"). Reached from the venue's
@@ -64,7 +65,7 @@ function BookingPage({ venue, token, canGoBack }: { venue: VenueBooking; token: 
         <Text style={[styles.coverTitle, { color: tokens.onAccent }]}>{venue.name}</Text>
         <Text style={[styles.coverMeta, { color: tokens.onAccent }]}>{formatSpontaneousWhen(venue.date, venue.startTime)}</Text>
         <View style={styles.coverChip}>
-          <Text style={styles.coverChipText}>{venue.priceInfo ?? t('venue.book.freeEntry')}</Text>
+          <Text style={styles.coverChipText}>{entryText(venue.entryType, venue.priceInfo)}</Text>
         </View>
       </LinearGradient>
 

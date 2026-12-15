@@ -57,6 +57,7 @@ export interface EventRow {
   /** Venue events — 20261023000002_venue_events.sql. */
   host_name: string | null;
   price_info: string | null;
+  entry_type?: 'free' | 'booking' | 'ticket';
   booking_times: string[] | null;
   max_party_size: number | null;
   public_token: string;

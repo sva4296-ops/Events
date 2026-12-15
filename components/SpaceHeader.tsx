@@ -2,12 +2,12 @@ import Feather from '@expo/vector-icons/Feather';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useIsFocused } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import type { ReactNode } from 'react';
+import { useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import Animated, { FadeIn, FadeInUp, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { showActionSheet } from '@/components/ActionSheet';
 import { useSpace } from '@/hooks/useSpace';
 import { useTheme } from '@/hooks/useTheme';
 import { bannerGradient } from '@/utils/color';
@@ -27,28 +27,45 @@ export function SpaceHeader({ overline, title, right }: { overline: string; titl
 
   const name = space === 'personal' || agency === null ? t('spaces.personal') : agency.companyName;
 
+  const pillRef = useRef<View>(null);
+  // Where the menu hangs: just under the pill, in window coordinates.
+  const [anchor, setAnchor] = useState<{ top: number; left: number } | null>(null);
+
   const openSwitcher = () => {
     haptics.tap();
-    showActionSheet({
-      title: t('spaces.title'),
-      actions: [
-        {
-          label: t('spaces.personal'),
-          icon: SPACE_STYLE.personal.icon,
-          selected: space === 'personal',
-          onPress: () => setSpace('personal'),
-        },
-        agency === null
-          ? { label: t('spaces.addBusiness'), icon: 'plus', onPress: () => router.push('/agency-signup?kind=venue') }
-          : {
-              label: `${t('spaces.business')} · ${agency.companyName}`,
-              icon: SPACE_STYLE[agency.kind].icon,
-              selected: space !== 'personal',
-              onPress: () => setSpace(agency.kind),
-            },
-      ],
-    });
+    pillRef.current?.measureInWindow((x, y, _w, h) => setAnchor({ top: y + h + 8, left: x }));
   };
+
+  const options: {
+    key: string;
+    label: string;
+    icon: ComponentProps<typeof Feather>['name'];
+    selected: boolean;
+    onPress: () => void;
+  }[] = [
+    {
+      key: 'personal',
+      label: t('spaces.personal'),
+      icon: SPACE_STYLE.personal.icon,
+      selected: space === 'personal',
+      onPress: () => setSpace('personal'),
+    },
+    agency === null
+      ? {
+          key: 'add',
+          label: t('spaces.addBusiness'),
+          icon: 'plus',
+          selected: false,
+          onPress: () => router.push('/agency-signup?kind=venue'),
+        }
+      : {
+          key: 'business',
+          label: `${t('spaces.business')} · ${agency.companyName}`,
+          icon: SPACE_STYLE[agency.kind].icon,
+          selected: space !== 'personal',
+          onPress: () => setSpace(agency.kind),
+        },
+  ];
 
   return (
     <LinearGradient
@@ -62,6 +79,7 @@ export function SpaceHeader({ overline, title, right }: { overline: string; titl
       <View style={styles.circle} pointerEvents="none" />
       <View style={styles.top}>
         <TouchableOpacity
+          ref={pillRef}
           onPress={openSwitcher}
           activeOpacity={0.8}
           accessibilityRole="button"
@@ -78,6 +96,51 @@ export function SpaceHeader({ overline, title, right }: { overline: string; titl
         </TouchableOpacity>
         {right}
       </View>
+      <Modal transparent visible={anchor !== null} onRequestClose={() => setAnchor(null)} statusBarTranslucent>
+        <Animated.View entering={FadeIn.duration(150)} exiting={FadeOut.duration(120)} style={StyleSheet.absoluteFill}>
+          <Pressable
+            style={[StyleSheet.absoluteFill, styles.backdrop]}
+            onPress={() => setAnchor(null)}
+            accessibilityLabel={t('common.close')}
+          />
+        </Animated.View>
+        {anchor !== null ? (
+          <Animated.View
+            entering={FadeInUp.duration(200)}
+            accessibilityRole="menu"
+            style={[
+              styles.menu,
+              tokens.surfaceElevatedShadow,
+              { top: anchor.top, left: anchor.left, backgroundColor: tokens.surfaceElevated, borderColor: tokens.border },
+            ]}
+          >
+            <Text style={[styles.menuTitle, { color: tokens.textSecondary }]}>{t('spaces.title')}</Text>
+            {options.map((o) => (
+              <TouchableOpacity
+                key={o.key}
+                accessibilityRole="menuitem"
+                accessibilityState={{ selected: o.selected }}
+                activeOpacity={0.7}
+                style={[styles.option, o.selected && { backgroundColor: tokens.accentTint }]}
+                onPress={() => {
+                  haptics.tap();
+                  setAnchor(null);
+                  o.onPress();
+                }}
+              >
+                <Feather name={o.icon} size={18} color={o.selected ? tokens.accentText : tokens.textPrimary} />
+                <Text
+                  style={[styles.optionText, { color: o.selected ? tokens.accentText : tokens.textPrimary }]}
+                  numberOfLines={1}
+                >
+                  {o.label}
+                </Text>
+                {o.selected ? <Feather name="check" size={18} color={tokens.accentText} /> : null}
+              </TouchableOpacity>
+            ))}
+          </Animated.View>
+        ) : null}
+      </Modal>
       <View>
         <Text style={styles.overline}>{overline}</Text>
         <Text style={[styles.title, { fontFamily: tokens.displayFont }]} numberOfLines={1}>
@@ -132,6 +195,37 @@ const styles = StyleSheet.create({
   pillText: {
     flexShrink: 1,
     color: '#FFFFFF',
+    fontFamily: typeface.bodySemiBold,
+    fontSize: 15,
+  },
+  backdrop: {
+    backgroundColor: 'rgba(0,0,0,0.25)',
+  },
+  menu: {
+    position: 'absolute',
+    minWidth: 240,
+    maxWidth: 320,
+    padding: 6,
+    borderRadius: 20,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  menuTitle: {
+    paddingHorizontal: 12,
+    paddingTop: 8,
+    paddingBottom: 6,
+    fontFamily: typeface.bodyMedium,
+    fontSize: 13,
+  },
+  option: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    minHeight: 48,
+    paddingHorizontal: 12,
+    borderRadius: 14,
+  },
+  optionText: {
+    flex: 1,
     fontFamily: typeface.bodySemiBold,
     fontSize: 15,
   },

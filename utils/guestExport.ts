@@ -5,6 +5,7 @@ import type { TFunction } from 'i18next';
 
 import type { AppEvent, Guest, RsvpStatus } from '@/types/event';
 import type { DetailsContent } from '@/types/guest';
+import type { VenueConsentEntry } from '@/types/venue';
 import { formatPhoneDisplay } from '@/utils/countryCodes';
 
 /**
@@ -25,28 +26,74 @@ interface Sheet {
 }
 
 const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-const STATUS_ORDER: Record<RsvpStatus, number> = { confirmed: 0, pending: 1, declined: 2 };
+const STATUS_ORDER: Record<RsvpStatus, number> = { confirmed: 0, maybe: 1, pending: 2, declined: 3 };
 
 const byName = (a: string, b: string) => a.localeCompare(b, 'ro', { numeric: true, sensitivity: 'base' });
 
 export async function shareGuestWorkbook(event: AppEvent, details: DetailsContent, t: TFunction): Promise<void> {
+  await shareWorkbook(guestSheets(event, details, t), t('export.fileName'), event.name, t('export.dialogTitle'), t);
+}
+
+/**
+ * Venue owner: proof of consent for the customer list (venue_consent_log),
+ * one row per yes or withdrawal, with the exact sentence ticked when known.
+ */
+export async function shareConsentWorkbook(companyName: string, entries: VenueConsentEntry[], t: TFunction): Promise<void> {
+  const sourceLabel = (source: string | null) =>
+    source === 'table'
+      ? t('venue.consent.sourceTable')
+      : source === 'booking'
+        ? t('venue.consent.sourceBooking')
+        : source === 'follow'
+          ? t('venue.consent.sourceFollow')
+          : '';
+  const rows: Cell[][] = [
+    [
+      t('venue.consent.colDate'),
+      t('venue.consent.colName'),
+      t('venue.consent.colPhone'),
+      t('venue.consent.colAction'),
+      t('venue.consent.colSource'),
+      t('venue.consent.colEvent'),
+      t('venue.consent.colText'),
+    ],
+    ...entries.map((entry) => [
+      formatDateTime(entry.createdAt),
+      entry.name,
+      entry.phone !== null ? formatPhoneDisplay(entry.phone) : null,
+      entry.action === 'consent' ? t('venue.consent.optIn') : t('venue.consent.optOut'),
+      sourceLabel(entry.source),
+      entry.eventName,
+      entry.consentText,
+    ]),
+  ];
+  await shareWorkbook(
+    [{ name: t('venue.consent.sheetName'), rows, widths: [18, 24, 18, 14, 18, 24, 60] }],
+    t('venue.consent.fileName'),
+    companyName,
+    t('venue.consent.dialogTitle'),
+    t,
+  );
+}
+
+async function shareWorkbook(sheets: Sheet[], fileBase: string, title: string, dialogTitle: string, t: TFunction): Promise<void> {
   if (!(await Sharing.isAvailableAsync())) {
     throw new Error(t('export.unavailable'));
   }
-  const bytes = buildWorkbook(guestSheets(event, details, t));
-  const slug = event.name
+  const bytes = buildWorkbook(sheets);
+  const slug = title
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
     .replace(/[^a-zA-Z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
     .toLowerCase();
-  const file = new File(Paths.cache, `${t('export.fileName')}${slug.length > 0 ? `-${slug}` : ''}.xlsx`);
+  const file = new File(Paths.cache, `${fileBase}${slug.length > 0 ? `-${slug}` : ''}.xlsx`);
   file.create({ overwrite: true });
   file.write(bytes);
   await Sharing.shareAsync(file.uri, {
     mimeType: XLSX_MIME,
     UTI: 'org.openxmlformats.spreadsheetml.sheet',
-    dialogTitle: t('export.dialogTitle'),
+    dialogTitle,
   });
 }
 
@@ -60,6 +107,7 @@ function guestSheets(event: AppEvent, details: DetailsContent, t: TFunction): Sh
     confirmed: t('export.statusConfirmed'),
     pending: t('export.statusPending'),
     declined: t('export.statusDeclined'),
+    maybe: t('export.statusMaybe'),
   };
   const tableOf = (guest: Guest) => (guest.tableId !== null ? tableName.get(guest.tableId) ?? null : null);
   const menuOf = (guest: Guest) => (guest.menuOptionId !== null ? optionName.get(guest.menuOptionId) ?? null : null);

@@ -6,8 +6,19 @@ const EMPTY_DRAFT: EventDraft = {
   type: null,
   name: '',
   date: '',
+  endDate: '',
   location: '',
   welcomeMessage: '',
+  startTime: '',
+  replyBy: '',
+  spotLimit: '',
+  zones: [],
+  bookingTimes: [],
+  priceInfo: '',
+  entryType: 'booking',
+  maxPartySize: '8',
+  planTier: null,
+  coverTheme: null,
 };
 
 interface EventDraftContextValue {

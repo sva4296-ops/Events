@@ -30,16 +30,20 @@ export function ListGroup({ title, children }: { title?: string; children: React
 interface ListRowProps {
   icon: FeatherName;
   label: string;
+  /** Second muted line under the label. */
+  description?: string;
   /** Muted value on the right, e.g. "Română". */
   value?: string;
-  /** Replaces `value` with any node, e.g. a plan badge. */
+  /** Replaces `value` and the chevron with any node, e.g. a plan badge; null = neither (the row does something, it doesn't navigate). */
   trailing?: ReactNode;
+  /** Red icon and label, e.g. "Delete account". */
+  destructive?: boolean;
   onPress?: () => void;
   /** Set by ListGroup; don't pass it yourself. */
   showDivider?: boolean;
 }
 
-export function ListRow({ icon, label, value, trailing, onPress, showDivider = false }: ListRowProps) {
+export function ListRow({ icon, label, description, value, trailing, destructive = false, onPress, showDivider = false }: ListRowProps) {
   const { tokens } = useTheme();
 
   return (
@@ -48,17 +52,33 @@ export function ListRow({ icon, label, value, trailing, onPress, showDivider = f
       disabled={onPress === undefined}
       activeOpacity={0.7}
       accessibilityRole="button"
-      style={[styles.row, showDivider && { borderTopWidth: 1, borderTopColor: tokens.border }]}
+      style={[
+        styles.row,
+        description !== undefined && styles.rowTall,
+        showDivider && { borderTopWidth: 1, borderTopColor: tokens.border },
+      ]}
     >
-      <View style={[styles.icon, { backgroundColor: tokens.surface2 }]}>
-        <Feather name={icon} size={18} color={tokens.textSecondary} />
+      <View style={[styles.icon, { backgroundColor: destructive ? tokens.destructiveSoft : tokens.surface2 }]}>
+        <Feather name={icon} size={18} color={destructive ? tokens.destructive : tokens.textSecondary} />
       </View>
-      <Text style={[styles.label, { color: tokens.textPrimary }]} numberOfLines={1}>
-        {label}
-      </Text>
+      {description !== undefined ? (
+        <View style={styles.texts}>
+          <Text style={[styles.labelInText, { color: tokens.textPrimary }]} numberOfLines={1}>
+            {label}
+          </Text>
+          <Text style={[styles.description, { color: tokens.textSecondary }]}>{description}</Text>
+        </View>
+      ) : (
+        <Text style={[styles.label, { color: destructive ? tokens.destructive : tokens.textPrimary }]} numberOfLines={1}>
+          {label}
+        </Text>
+      )}
       {trailing ??
         (value !== undefined ? (
-          <Text style={[styles.value, { color: tokens.textSecondary }]}>{value}</Text>
+          // simple + no shrink: Pixel devices measured this short text a few px narrow and clipped its last letter.
+          <Text style={[styles.value, { color: tokens.textSecondary }]} textBreakStrategy="simple" numberOfLines={1}>
+            {value}
+          </Text>
         ) : null)}
       {/* A row with its own trailing control (badge, switch) doesn't navigate anywhere. */}
       {onPress !== undefined && trailing === undefined ? (
@@ -89,6 +109,21 @@ const styles = StyleSheet.create({
     minHeight: 56,
     paddingHorizontal: 16,
   },
+  rowTall: {
+    paddingVertical: 12,
+  },
+  texts: {
+    flex: 1,
+    gap: 2,
+  },
+  labelInText: {
+    fontSize: 15,
+    fontWeight: '500',
+  },
+  description: {
+    fontSize: 13,
+    lineHeight: 18,
+  },
   icon: {
     width: 34,
     height: 34,
@@ -103,5 +138,7 @@ const styles = StyleSheet.create({
   },
   value: {
     fontSize: 14,
+    flexShrink: 0,
+    maxWidth: '50%',
   },
 });

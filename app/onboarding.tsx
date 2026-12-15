@@ -55,7 +55,7 @@ export default function OnboardingScreen() {
   const finish = () => {
     void markOnboardingComplete();
     // Reached only after a session already exists — see components/AuthGate.tsx.
-    router.replace('/');
+    router.replace('/choose-space');
   };
 
   const next = () => {

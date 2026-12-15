@@ -1,34 +1,41 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, StyleSheet } from 'react-native';
 
+import { showActionSheet } from '@/components/ActionSheet';
 import { AgencyFields, validateAgencyFields, type AgencyFieldErrors } from '@/components/AgencyFields';
 import { Button } from '@/components/Button';
 import { Header } from '@/components/Header';
+import { ListGroup, ListRow } from '@/components/ListGroup';
 import { Screen } from '@/components/Screen';
 import { useAgency } from '@/hooks/useAgency';
+import { useSpace } from '@/hooks/useSpace';
+import type { AgencyKind } from '@/types/event';
 import { reportSupabaseError } from '@/utils/reportError';
+import { SPACE_STYLE } from '@/utils/spaces';
 
 /**
- * "Add business account" — reached from app/profile.tsx, only shown there
- * while the signed-in user isn't already an agency owner. Upgrades the
- * existing account in place (useAgency().becomeAgency, a real client-side
- * insert into public.agencies — see 20260821000001_agency_self_signup.sql
- * for the RLS policy that allows it). No email/password/name fields here —
- * the account already exists and already has a name; this is just the
- * business details that account didn't have yet. Field UI + validation live
- * in components/AgencyFields.tsx, shared with app/edit-profile.tsx's
- * business-info section so the two forms can't drift apart.
+ * The account's company (one at most): what it is (venue or planner) and its
+ * details. Creating it, from Home's space switcher, the "what do you use it for"
+ * question or Profile, switches Home to the business space; an existing company
+ * opens pre-filled. `?kind=` preselects the type.
  */
 export default function AgencySignupScreen() {
   const { t } = useTranslation();
-  const { becomeAgency } = useAgency();
+  const params = useLocalSearchParams<{ kind?: string }>();
+  const { agency: current, becomeAgency, updateAgency } = useAgency();
+  const { setSpace } = useSpace();
+  // Fixed at mount: right after creating, the hook already returns the new one.
+  const [agency] = useState(current);
+  // No ?kind = the "Agenție" pricing card (plan_features.navigate_to).
+  const [kind, setKind] = useState<AgencyKind>(agency?.kind ?? (params.kind === 'venue' ? 'venue' : 'planner'));
+  const editing = agency !== null;
 
-  const [companyName, setCompanyName] = useState('');
-  const [cui, setCui] = useState('');
-  const [registrationNumber, setRegistrationNumber] = useState('');
-  const [address, setAddress] = useState('');
+  const [companyName, setCompanyName] = useState(agency?.companyName ?? '');
+  const [cui, setCui] = useState(agency?.cui ?? '');
+  const [registrationNumber, setRegistrationNumber] = useState(agency?.registrationNumber ?? '');
+  const [address, setAddress] = useState(agency?.address ?? '');
   const [errors, setErrors] = useState<AgencyFieldErrors>({});
   const [busy, setBusy] = useState(false);
 
@@ -39,13 +46,21 @@ export default function AgencySignupScreen() {
 
     setBusy(true);
     try {
-      await becomeAgency({
+      const info = {
+        kind,
         companyName: companyName.trim(),
         cui: cui.trim().toUpperCase(),
         registrationNumber: registrationNumber.trim().length > 0 ? registrationNumber.trim() : undefined,
         address: address.trim().length > 0 ? address.trim() : undefined,
-      });
-      router.back();
+      };
+      if (agency !== null) {
+        await updateAgency(info);
+        router.back();
+      } else {
+        await becomeAgency(info);
+        setSpace(kind);
+        router.dismissTo('/');
+      }
     } catch (err) {
       // Surfaces the real Postgres/Supabase message (e.g. an RLS policy
       // rejection) instead of swallowing it — same convention every other
@@ -60,13 +75,42 @@ export default function AgencySignupScreen() {
       <Screen
         footer={
           <Button
-            label={busy ? t('agencySignup.creatingButton') : t('agencySignup.createButton')}
+            label={
+              editing
+                ? t('common.saveChanges')
+                : busy
+                  ? t('agencySignup.creatingButton')
+                  : t('agencySignup.createButton')
+            }
             disabled={busy}
             onPress={() => void submit()}
           />
         }
       >
-        <Header title={t('agencySignup.headline')} subtitle={t('agencySignup.subtitle')} showBack />
+        <Header
+          title={editing ? t('editProfile.businessSectionLabel') : t(`agencySignup.${kind}Headline`)}
+          subtitle={editing ? (kind === 'venue' ? t('agencySignup.editSubtitle') : undefined) : t(`agencySignup.${kind}Subtitle`)}
+          showBack
+        />
+
+        <ListGroup>
+          <ListRow
+            icon={SPACE_STYLE[kind].icon}
+            label={t('spaces.kind')}
+            value={t(`spaces.${kind}Label`)}
+            onPress={() =>
+              showActionSheet({
+                title: t('spaces.kind'),
+                actions: (['venue', 'planner'] as const).map((id) => ({
+                  label: t(`spaces.${id}Label`),
+                  icon: SPACE_STYLE[id].icon,
+                  selected: id === kind,
+                  onPress: () => setKind(id),
+                })),
+              })
+            }
+          />
+        </ListGroup>
 
         <AgencyFields
           companyName={companyName}

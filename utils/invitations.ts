@@ -1,4 +1,5 @@
 import type { AppEvent, Guest } from '@/types/event';
+import { canOpenEventPage } from '@/utils/spontaneous';
 
 export interface Invitation {
   event: AppEvent;
@@ -22,10 +23,20 @@ export function myInvitations(
     // RLS already limits a non-organizer's event.guests to just their own
     // row, so [0] is "my" row.
     const guest = event.guests[0];
-    if (guest !== undefined) {
+    // A booking the venue cancelled is gone for the customer.
+    if (guest !== undefined && guest.cancelledByVenueAt === null) {
       invitations.push({ event, guest });
     }
   }
 
   return invitations;
+}
+
+/**
+ * Only a confirmed guest enters the event (or "maybe", on a spontaneous one).
+ * Pending and declined both land on the RSVP screen, which for a declined guest
+ * shows no event-access button, only "Change my answer".
+ */
+export function invitationRoute({ event, guest }: Invitation): `/guest/${string}` | `/invite/${string}` {
+  return canOpenEventPage(event.type, guest.status) ? `/guest/${event.id}` : `/invite/${event.id}`;
 }

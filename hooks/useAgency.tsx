@@ -5,19 +5,13 @@ import { useAuth } from '@/hooks/useAuth';
 import type { Agency } from '@/types/event';
 
 interface AgencyResult {
+  /** The user's company (at most one), or null. Derived from a row in `agencies`, not a signup-time flag. */
   agency: Agency | null;
-  /** Derived purely from whether a row exists for this user in `agencies` —
-   * not a signup-time flag. This is the "business vs individual account"
-   * check the rest of the app should read; it updates immediately (no
-   * restart/re-login) after becomeAgency succeeds, via the query
-   * invalidation below. */
-  isAgencyOwner: boolean;
   /** False until the initial fetch completes, so callers don't flash "not an agency". */
   hydrated: boolean;
   /** Upgrades the signed-in user to a business account — app/agency-signup.tsx. */
   becomeAgency: (info: AgencyInfo) => Promise<void>;
-  /** Edits the signed-in user's existing agency row — app/edit-profile.tsx's
-   * business-info section. Only meaningful when isAgencyOwner is true. */
+  /** Edits the signed-in user's existing agency row — app/agency-signup.tsx. Only meaningful when agency isn't null. */
   updateAgency: (info: AgencyInfo) => Promise<void>;
 }
 
@@ -38,12 +32,18 @@ export function useAgency(): AgencyResult {
     staleTime: 180_000,
   });
 
+  // Written straight into the cache, so the business space exists as soon as the form closes.
+  const store = (agency: Agency) => {
+    queryClient.setQueryData(queryKey, agency);
+    void queryClient.invalidateQueries({ queryKey });
+  };
+
   const becomeAgencyMutation = useMutation({
     mutationFn: (info: AgencyInfo) => {
       if (userId === null) throw new Error('Not signed in.');
       return insertAgency(userId, info);
     },
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey }),
+    onSuccess: store,
   });
 
   const updateAgencyMutation = useMutation({
@@ -51,12 +51,11 @@ export function useAgency(): AgencyResult {
       if (userId === null) throw new Error('Not signed in.');
       return updateAgency(userId, info);
     },
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey }),
+    onSuccess: store,
   });
 
   return {
     agency: query.data ?? null,
-    isAgencyOwner: (query.data ?? null) !== null,
     hydrated: userId === null ? true : query.isFetched,
     becomeAgency: async (info) => {
       await becomeAgencyMutation.mutateAsync(info);
